@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCI Academy — Parcours Data Science de Hamdaane</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+</head>
+<body>
+
+    <!-- Écran de chargement Pyodide -->
+    <div id="boot">
+        <div class="box">
+            <div class="crest-lg">🎓</div>
+            <h2>GCI Academy</h2>
+            <p id="boot-msg">Préparation de ton environnement Python…</p>
+            <div class="barwrap"><span id="boot-bar"></span></div>
+        </div>
+    </div>
+
+    <div class="app">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="brand" style="cursor:pointer" onclick="GCI.go('dashboard')">
+                <div class="crest">🎓</div>
+                <div>
+                    <div class="title">GCI Academy</div>
+                    <div class="subtitle">Data Science</div>
+                </div>
+            </div>
+            <div class="nav-section-label">Tableau de bord</div>
+            <div class="module-link" onclick="GCI.go('dashboard')">
+                <span class="m-icon">🏠</span><span class="m-name">Accueil & progression</span>
+            </div>
+            <div class="nav-section-label">Parcours</div>
+            <div id="module-nav"><!-- généré par JS --></div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main">
+            <div class="topbar">
+                <div style="display:flex;align-items:center;gap:14px">
+                    <button class="btn ghost menu-toggle" onclick="GCI.toggleMenu()">☰</button>
+                    <div class="crumb" id="crumb">Tableau de bord</div>
+                </div>
+                <div class="stats">
+                    <div class="stat hide-sm" title="Série de jours consécutifs"><span class="ic">🔥</span><span class="val" id="stat-streak">0</span></div>
+                    <div class="stat hide-sm" title="Leçons complétées"><span class="ic">✅</span><span class="val" id="stat-done">0</span></div>
+                    <div class="level-badge">
+                        <span class="ring" id="stat-level">1</span>
+                        <div>
+                            <div class="lvl-name" id="stat-rank">Apprenti</div>
+                            <div class="lvl-xp"><span id="stat-xp">0</span> XP</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content" id="view"><!-- généré par JS --></div>
+        </main>
+    </div>
+
+    <div id="toast-wrap"></div>
+
+    <!-- Pyodide : Python dans le navigateur -->
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+    <!-- Données du parcours -->
+    <script src="data/curriculum.js"></script>
+    <!-- Moteur -->
+    <script src="js/progress.js"></script>
+    <script src="js/pyodide-runner.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
