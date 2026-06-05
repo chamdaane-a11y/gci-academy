@@ -227,6 +227,19 @@ a { color:var(--accent-2); text-decoration:none; }
 #boot .barwrap > span { display:block; height:100%; width:30%; background:var(--grad); border-radius:6px; transition:width .3s; }
 @keyframes pulse { 50%{ transform:scale(1.06); } }
 
+/* ---------- MODALE (prénom) ---------- */
+.gci-modal { position:fixed; inset:0; z-index:250; display:grid; place-items:center; padding:20px;
+    background:rgba(7,11,20,.86); backdrop-filter:blur(8px); animation:fadeover .3s; }
+@keyframes fadeover { from{opacity:0} }
+.gci-modal-box { background:var(--panel); border:1px solid var(--border-2); border-radius:20px;
+    padding:32px 30px; max-width:390px; width:100%; text-align:center; box-shadow:0 30px 70px -20px rgba(0,0,0,.7); }
+.gci-modal-box .crest { width:60px; height:60px; border-radius:16px; margin:0 auto 16px; display:grid; place-items:center; font-size:32px; background:var(--grad); }
+.gci-modal-box h2 { font-weight:800; margin-bottom:4px; }
+.gci-modal-box p { color:var(--muted); font-size:14px; }
+.gci-input { width:100%; margin-top:16px; padding:13px 16px; border-radius:11px; border:1px solid var(--border-2);
+    background:var(--bg-2); color:var(--text); font-size:16px; font-family:inherit; text-align:center; }
+.gci-input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(79,140,255,.18); }
+
 /* ---------- TOAST ---------- */
 #toast-wrap { position:fixed; bottom:22px; right:22px; z-index:300; display:flex; flex-direction:column; gap:10px; }
 .toast {

@@ -75,10 +75,11 @@ const GCI = (function () {
         const overall = allLessons ? Math.round(doneLessons / allLessons * 100) : 0;
         const xpInLvl = Progress.xpInLevel();
 
+        const prenom = Progress.state.name || 'futur Data Scientist';
         const v = $('#view');
         v.innerHTML = `
             <div class="hero">
-                <h1>Bienvenue, <span class="grad">Hamdaane</span> 👋</h1>
+                <h1>Bienvenue, <span class="grad" id="hero-name" title="Cliquer pour modifier ton prénom" style="cursor:pointer">${escapeHtml(prenom)}</span> 👋</h1>
                 <p>Ton parcours Data Science, basé sur le cours GCI de l'Université de Tokyo.
                    Chaque exercice te fait gagner de l'XP. Avance à ton rythme, mais avance chaque jour.</p>
             </div>
@@ -111,6 +112,37 @@ const GCI = (function () {
             else card.onclick = () => toast('🔒', 'Verrouillé', 'Termine le module précédent.');
             grid.appendChild(card);
         });
+
+        const nameEl = $('#hero-name');
+        if (nameEl) nameEl.onclick = () => askName(true);
+    }
+
+    /* ---------- demande du prénom ---------- */
+    function askName(isEdit) {
+        const ov = el('div', 'gci-modal');
+        const current = Progress.state.name || '';
+        ov.innerHTML = `
+            <div class="gci-modal-box">
+                <div class="crest">🎓</div>
+                <h2>${isEdit ? 'Modifier ton prénom' : 'Bienvenue à GCI Academy'}</h2>
+                <p>${isEdit ? 'Comment veux-tu qu\'on t\'appelle ?' : 'Avant de commencer, comment t\'appelles-tu ?'}</p>
+                <input id="name-input" class="gci-input" placeholder="Ton prénom" maxlength="24" autocomplete="off">
+                <button class="btn run" id="name-go" style="width:100%;justify-content:center;margin-top:14px">C'est parti 🚀</button>
+            </div>`;
+        document.body.appendChild(ov);
+        const input = ov.querySelector('#name-input');
+        input.value = current;
+        const valider = () => {
+            const v = input.value.trim() || 'Explorateur';
+            Progress.setName(v);
+            ov.remove();
+            renderDashboard(); refreshStats();
+            if (!isEdit) toast('👋', 'Bienvenue ' + v + ' !', 'Ton aventure commence.');
+        };
+        ov.querySelector('#name-go').onclick = valider;
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') valider(); });
+        if (isEdit) ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+        setTimeout(() => input.focus(), 120);
     }
 
     /* ---------- module view ---------- */
@@ -314,6 +346,9 @@ const GCI = (function () {
     function init() {
         Progress.touchStreak();
         renderNav(); refreshStats(); renderDashboard();
+
+        // Première visite : on demande le prénom (personnalisé par utilisateur)
+        if (!Progress.state.name) setTimeout(() => askName(false), 600);
 
         // On masque l'écran d'accueil vite : on peut déjà lire les modules 0 & 1 (sans Python).
         const bar = $('#boot-bar'), msg = $('#boot-msg');

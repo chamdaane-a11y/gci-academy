@@ -18,6 +18,7 @@ const Progress = (function () {
 
     function fresh() {
         return {
+            name: "",
             xp: 0,
             completed: {},          // { lessonId: true }
             exercises: {},          // { exerciseId: true }
@@ -88,12 +89,14 @@ const Progress = (function () {
         return true;
     }
 
-    function reset() { state = fresh(); save(); }
+    function setName(n) { state.name = String(n || '').slice(0, 24); save(); }
+
+    function reset() { const n = state.name; state = fresh(); state.name = n; save(); }
 
     return {
         get state() { return state; },
         save, level, xpInLevel, rank, xpPerLevel: XP_PER_LEVEL,
         isLessonDone, isExerciseDone, completeExercise, completeLesson,
-        touchStreak, reset,
+        touchStreak, setName, reset,
     };
 })();
