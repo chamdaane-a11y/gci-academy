@@ -1,0 +1,11 @@
+/* Commun aux trois écrans « Demander ». Les compositions restent dans chaque page. */
+body { min-height: 100svh; overflow: hidden; }
+.marque a { text-decoration: none; } .marque small { margin-left: 10px; font-size: 15px; font-weight: 450; letter-spacing: 0; }
+#python { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+/* comp-jauge-primer : 8 px, rayon 3 px, aucune transition. */
+#python i { width: 90px; height: 8px; border-radius: 3px; background: color-mix(in srgb, currentColor 25%, transparent); overflow: hidden; } #python i b { display: block; height: 100%; background: currentColor; transform-origin: 0 0; transform: scaleX(0); }
+#python button { min-height: 44px; padding: 0 16px; border: 2px solid currentColor; border-radius: 6px; font-weight: 700; }
+h1 { font-weight: 800; letter-spacing: -.03em; line-height: 1.04; text-wrap: balance; } h1:focus { outline: 0; }
+canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+.code { font-family: "Plex Condensed", sans-serif; font-weight: 700; font-variant-ligatures: none; white-space: nowrap; }
+@media (max-width: 899px) { .tete #python { font-size: 14px; gap: 8px; text-align: right; white-space: nowrap; } .tete #python i { display: none; } .tete #python:has(button:not([hidden])) { position: absolute; z-index: 9; inset: 0 0 auto; padding: 5px 16px; justify-content: space-between; background: var(--encre); color: var(--fond); text-align: left; white-space: normal; } .marque { font-size: 16.5px; white-space: nowrap; line-height: 1.15; } .marque small { display: block; margin: 1px 0 0; font-size: 13px; } }

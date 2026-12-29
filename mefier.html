@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Et si c'était faux ? GCI Academy X SCITI</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="demander.css?v=4">
+<style>
+:root { --fond: #16289b; --encre: #fff; --pale: #a9b7ff; }
+main { position: relative; display: flex; flex-direction: column; height: 100svh; min-height: 560px; padding: 76px 40px 18px; overflow: hidden; }
+h1 { font-size: clamp(27px, 3.3vw, 62px); }
+.mur { position: relative; flex: 1; min-height: 0; margin: 18px 0 14px; touch-action: none; }
+.dit { min-height: 1.3em; font-size: clamp(18px, 1.75vw, 32px); line-height: 1.3; font-weight: 600; text-wrap: balance; } .dit span { color: var(--pale); }
+@media (max-width: 1300px) { .dit { min-height: 2.6em; } }
+.ligne { display: flex; align-self: flex-start; margin-left: -.04em; line-height: 1.12; user-select: none; -webkit-user-select: none; }
+.mot { position: relative; font: inherit; color: var(--pale); transition: color 160ms ease; } .mot.lu-ici { color: #fff; }
+.mot em { position: relative; z-index: 0; display: inline-block; font-style: normal; transition: color 160ms ease, transform 160ms cubic-bezier(.23,1,.32,1); } .mot em::before { content: ""; position: absolute; z-index: -1; inset: .15em -.01em .02em; border-radius: .08em; background: #f5c531; opacity: 0; transition: opacity 160ms ease; } .change .mot em { color: #1d1a12; } .change .mot em::before { opacity: 1; } .change .mot:active em { transform: scale(.97); }
+.rail { height: 74px; } canvas { z-index: 1; }
+#pain { position: absolute; z-index: 3; left: 0; top: 0; width: 104px; height: 74px; border-radius: 40px; touch-action: none; cursor: grab; } #pain:active { cursor: grabbing; } #pain.pris { pointer-events: none; outline: 0; }
+.dessin { position: absolute; inset: 0; } .dessin svg { display: block; width: 100%; height: 100%; overflow: visible; } svg text { font-family: "Roboto Flex", sans-serif !important; font-weight: 500; }
+/* Le nombre fautif, à la taille d'une réponse. Les deux zéros se tirent dehors. */
+.faute { position: absolute; z-index: 2; inset: 0; display: flex; align-items: center; gap: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1; } .faute[hidden] { display: none; }
+.faute p { font-size: clamp(20px, 2.5vw, 46px); font-weight: 600; letter-spacing: 0; line-height: 1.25; } .faute b { font-weight: 800; }
+.nombre { display: flex; align-items: center; }
+.trop { position: relative; font: inherit; letter-spacing: inherit; color: #1d1a12; background: #f5c531; border-radius: .08em; line-height: .9; margin-left: .06em; padding: 0 .05em 0 .02em; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; } .trop:active { cursor: grabbing; }
+.actions { position: absolute; z-index: 4; left: 40px; bottom: 31px; display: flex; gap: 12px; } .actions [hidden] { display: none; } .actions .plein { background: #fff; color: #16289b; } .actions .plein[aria-disabled] { opacity: .4; }
+@media (hover: hover) and (pointer: fine) { .mot:hover { color: #fff; } }
+.arrive :is(.dit, .mot:last-child) { opacity: 0; }
+@media (max-width: 899px) { main { padding: 58px 16px 10px; } h1 { min-height: 2.08em; } .mur { margin: 12px 0 10px; } .dit { min-height: 3.9em; } .rail { height: 62px; } #pain { height: 62px; width: 84px; } .mot { padding: 8px 0 4px; } .actions { left: 16px; right: 16px; bottom: 18px; } .actions > * { flex: 1; } .faute { flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px; } }
+</style>
+<script>try { if (sessionStorage.getItem('doute') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('arrive') } catch {}</script>
+</head>
+<body>
+<header class="tete"><p class="marque"><a href="./">GCI Academy X SCITI<small>Projet personnel, non officiel</small></a></p><p id="python"></p></header>
+<main>
+  <h1 tabindex="-1">En moyenne, combien de pains par jour&nbsp;?</h1>
+  <div class="mur"><div class="dessin"></div><div class="faute" hidden><div class="nombre"><b>90</b><button class="trop" aria-label="Retirer les deux zéros de trop">00</button></div><p></p></div></div>
+  <p class="dit" aria-live="polite">Jessie a recopié son cahier dans un nouveau fichier. <span>Un mot nouveau&nbsp;: mean. Tire le pain.</span></p>
+  <div class="ligne code"><button class="mot">jours</button><button class="mot">["pains"]</button><button class="mot">.<em>mean</em>()</button></div>
+  <div class="rail"></div>
+  <div id="pain" role="slider" tabindex="0" aria-label="Lire la ligne, mot après mot" aria-valuemin="0" aria-valuemax="3" aria-valuenow="2"></div>
+  <div class="actions"><button class="plein" id="oui" hidden>Oui</button><button class="plein" id="verifier" hidden>Je vérifie</button><button class="plein" id="montre" hidden>Montre-moi</button><a class="plein" id="suite" href="repartir.html?v=6" hidden>Une question sans aide</a></div>
+  <canvas aria-hidden="true"></canvas>
+</main>
+<script src="commun.js"></script><script src="landing.js"></script><script src="app/erreurs.js"></script><script src="demander.js?v=7"></script>
+<script>
+// La faute : le 23 juillet 2025, Jessie a vendu 90 pains ; son nouveau fichier dit 9000. Python lit vraiment ce fichier, avant et après.
+const FAUTE = JOURS.findIndex((j) => j.date === '2025-07-23'), VRAI = JOURS[FAUTE].pains, FAUX = VRAI * 100
+const fichier = () => 'date,pains,chaleur\n' + JOURS.map((j) => `${j.date},${j.pains},${j.chaleur}`).join('\n') + '\n'
+JOURS[FAUTE].pains = FAUX
+Python.moteur = 'voir.worker.js?v=3'; Python.poids = 73696432; Python.avant = 'jours = pd.read_csv("jours.csv", index_col="date", parse_dates=["date"])\n'; Python.csv = fichier()
+const BLANC = '#fff', PALE = '#a9b7ff', BLEU = '#16289b', JAUNE = '#f5c531', cadre = $('main'), mur = $('.mur'), feuille = $('.dessin'), mots = $$('.mot'), em = $('.mot em'), prise = $('#pain'), dit = $('.dit'), titre = $('h1'), faute = $('.faute'), trop = $('.trop')
+const DIRE = { jours: MOTS.jours, '["pains"]': MOTS['["pains"]'], mean: 'mean additionne tout, puis partage entre les jours.', plot: 'plot relie les jours, dans l\'ordre.' }
+// phase : lire, attend, panne, avis (le croire ?), cherche (quel jour ?), corrige (les zéros), gueri (la vague), fin.
+let x, M, G, bornes = [], petit, tourne = false, avant = 0, phase = 'lire', D = null, tire = null, jour = 0, numero = 0, juste = false, rates = 0, aide = false, reponse = '', ancienne = '', consigne = '', envol = null
+// Deux tableaux de mille places : d'où viennent les jours, où ils vont. Une place : [x, y, rayon, part de nombre, opacité].
+let de = null, vers = null
+const s = ressort(240, 21, 2), r = ressort(70, 17, 1), va = ressort(240, 21), zx = ressort(240, 21), zy = ressort(240, 21), pose = { x: ressort(240, 21), y: ressort(240, 21), w: ressort(240, 21) }   // comp-carte-designbookmark ; r, l'envol : réglé à l'œil dans « Voir »
+const surDessin = () => phase === 'cherche' || phase === 'gueri', surNombre = () => phase === 'avis' || phase === 'fin'
+function mesurer() {
+  petit = innerWidth < 900; const o = cadre.getBoundingClientRect(), l = $('.ligne'), dispo = innerWidth - (petit ? 32 : 80)
+  l.style.fontSize = '100px'; l.style.fontSize = Math.min(100 * dispo / l.getBoundingClientRect().width, cadre.clientHeight * .185) + 'px'
+  x = toile($('canvas'), cadre.clientWidth, cadre.clientHeight); const m = mur.getBoundingClientRect(), q = $('.rail').getBoundingClientRect()
+  M = { g: m.left, y: m.top - o.top, l: m.width, h: m.height, rail: q.top - o.top + q.height / 2, bp: petit ? 46 : 66 }
+  const cols = petit ? 20 : Math.round(Math.sqrt(1000 * M.l / M.h / 1.75)), rangs = Math.ceil(1000 / cols), gros = petit ? Math.min(M.h * .5, M.l / 3.45) : Math.min(M.h * .86, M.l * .24)
+  G = { cols, lc: M.l / cols, hc: M.h / rangs, corps: Math.min(M.h / rangs * 1.02, M.l / cols / 2.02), gros, yc: M.h * (petit ? .4 : .5) }
+  $('.nombre').style.fontSize = (petit ? Math.min(M.h * .5, M.l / 2.75) : Math.min(M.h * .86, M.l * .24)) + 'px'
+  const b = mots.map((k) => k.getBoundingClientRect()), pw = petit ? 26 : 38; bornes = [b[0].left + pw * .87, b[0].right, b[1].right, Math.min(b[2].right, innerWidth - pw * .8)]
+}
+const grand = () => ({ w: Math.round(M.l), h: Math.round(M.h), corps: petit ? 13 : M.l > 1500 ? 19 : 15, g: petit ? 38 : 48, d: petit ? 12 : 16, b: petit ? 26 : 32, t: petit ? 62 : 74, pale: PALE, fond: BLEU, court: M.l < 760, trait: petit ? 1.1 : 1.6 })
+const xDe = (v) => { v = borne(v, 0, 3); const k = Math.min(2, Math.floor(v)); return entre(bornes[k], bornes[k + 1], v - k) }
+const sDe = (a) => { if (a <= bornes[0]) return 0; for (let k = 0; k < 3; k++) if (a < bornes[k + 1]) return k + (a - bornes[k]) / (bornes[k + 1] - bornes[k]); return 3 }
+const auMur = () => JOURS.map((_, i) => [(i % G.cols + .5) * G.lc, (Math.floor(i / G.cols) + .5) * G.hc, 2.4, 1, 1])
+const auDessin = () => D.pts.map(([a, b]) => [a, b, petit ? 1.6 : 2.4, 0, 1])
+// La moyenne n'est aucun jour : les mille points entrent tous dans le nombre.
+const auNombre = () => JOURS.map((_, i) => [G.gros * .74 + (.2 + (i * .618 % 1) * .8) * G.gros * 2.1, G.yc + ((i * .381 % 1) - .5) * G.gros * .5, 2, 0, 0])
+const places = () => surNombre() ? auNombre() : D ? auDessin() : auMur()
+function dessiner() {
+  const c = borne(s.valeur - 2), t = r.valeur, e = borne(va.valeur), lu = phase === 'lire' || phase === 'attend' || phase === 'panne'; x.clearRect(0, 0, cadre.clientWidth, cadre.clientHeight); x.textBaseline = 'middle'; x.textAlign = 'center'
+  x.save(); x.translate(M.g, M.y)
+  // Le trait de Python arrive quand ses mille points sont en place, et s'efface pendant qu'on relit la ligne.
+  const arrive = borne((t - .8) * 6), trace = D && !surNombre() ? (lu ? 1 - c : phase === 'corrige' ? 0 : arrive) : 0; feuille.style.opacity = trace
+  for (let i = 0; i < 1000; i++) {
+    const b = vers[i]; let [px, py, p, n, al] = b
+    if (t < .999 && de) { const a = de[i], k = doux(t * 1.45 - .45 * (i / 1000)); px = entre(a[0], b[0], k); py = entre(a[1], b[1], k); p = entre(a[2], b[2], k); n = 0; al = entre(a[4], b[4], borne(k * 4 - 3)) }
+    if (lu) { if (n) n = 1 - c; else al *= c } else if (n === 0 && D && !surNombre()) al *= phase === 'corrige' ? 0 : 1 - arrive
+    if (n > 0) { x.globalAlpha = n * e; x.fillStyle = BLANC; x.font = `700 ${G.corps.toFixed(1)}px "Roboto Flex"`; x.fillText(JOURS[i].pains, px, py) }
+    if ((al *= 1 - n) > .01) { x.globalAlpha = al * .9; x.fillStyle = BLANC; x.beginPath(); x.arc(px, py, p, 0, 7); x.fill() }
+  }
+  if (surDessin()) {
+    // Le pain lit le dessin : un trait descend jusqu'au jour.
+    const al = borne((t - .85) * 7), b = D.pts[jour][1], yp = pose.y.valeur - M.y, xp = pose.x.valeur - M.g; x.globalAlpha = al; x.strokeStyle = x.fillStyle = JAUNE; x.lineWidth = petit ? 2 : 3; x.beginPath(); x.moveTo(xp, yp); x.lineTo(xp, b); x.stroke(); x.beginPath(); x.arc(xp, b, petit ? 4 : 6, 0, 7); x.fill()
+    const [un, deux] = legende(), f = petit ? 14.5 : M.l > 1500 ? 26 : 20, dx = petit ? 48 : 66; x.fillStyle = BLANC; x.font = `600 ${f}px "Roboto Flex"`; const large = Math.max(x.measureText(un).width, x.measureText(deux).width), droite = xp + dx + large < M.l, sens = droite ? 1 : -1; x.textAlign = droite ? 'left' : 'right'
+    x.fillText(un, xp + sens * dx, yp - f * .6); x.font = `800 ${f}px "Roboto Flex"`; x.fillText(deux, xp + sens * dx, yp + f * .62)
+    x.strokeStyle = BLANC; x.lineWidth = petit ? 2.5 : 3; x.lineCap = x.lineJoin = 'round'; for (const q of [-1, 1]) { const u = xp + q * (M.bp * .5 + (petit ? 5 : 8)), k = petit ? 4 : 5; x.beginPath(); x.moveTo(u, yp - k); x.lineTo(u + q * k * .8, yp); x.lineTo(u, yp + k); x.stroke() }
+  }
+  if (surNombre()) {
+    const al = borne((t - .72) * 5), g0 = G.gros * .74; x.globalAlpha = al; x.fillStyle = BLANC; x.textAlign = 'left'; x.font = `800 ${G.gros.toFixed(1)}px "Roboto Flex"`; x.letterSpacing = '-.03em'; x.fillText(reponse, g0, G.yc); const large = x.measureText(reponse).width; x.letterSpacing = '0px'
+    const f = petit ? 20 : borne(M.l * .0265, 26, 46), xa = petit ? 0 : g0 + large + f, ya = petit ? G.yc + G.gros * .72 : G.yc - f * .62, l2 = phase === 'fin' ? `${ancienne} avant la correction` : 'en moyenne'
+    x.font = `600 ${f}px "Roboto Flex"`; x.fillText('pains par jour', xa, ya); x.fillStyle = phase === 'fin' ? PALE : BLANC; x.fillText(l2, xa, ya + f * 1.28)
+  }
+  x.restore(); x.globalAlpha = 1
+  mots[2].style.opacity = dit.style.opacity = e < 1 ? borne(e * 2 - 1) : ''
+  if (!faute.hidden) { const loin = envol ? borne(Math.hypot(zx.valeur - envol.x, zy.valeur - envol.y) / 130) : 0; trop.style.transform = `translate(${zx.valeur}px, ${zy.valeur}px)`; trop.style.opacity = 1 - loin }
+  pain(x, pose.x.valeur, pose.y.valeur, pose.w.valeur, BLEU)
+  prise.style.transform = `translate(${pose.x.valeur - prise.offsetWidth / 2}px, ${pose.y.valeur - prise.offsetHeight / 2}px)`; mots.forEach((k, i) => k.classList.toggle('lu-ici', s.valeur > i + .02))
+}
+const legende = () => [enDate(JOURS[jour]), `${fr(JOURS[jour].pains)} pains`]
+// Le pain est sous la ligne quand on la lit, sur le dessin quand on le lit, à côté du nombre quand Python répond.
+function viser(net) {
+  if (surDessin()) { pose.x.cible = M.g + D.pts[jour][0]; pose.y.cible = M.y + (petit ? 17 : 23); pose.w.cible = petit ? 40 : 54 }
+  else if (surNombre()) { pose.x.cible = M.g + G.gros * .31; pose.y.cible = M.y + G.yc - G.gros * .03; pose.w.cible = G.gros * .62 }
+  else { pose.x.cible = phase === 'corrige' ? (bornes[2] + bornes[3]) / 2 : xDe(s.valeur); pose.y.cible = M.rail; pose.w.cible = M.bp }
+  if (net) Object.values(pose).forEach((q) => q.poser(q.cible))
+}
+const simples = [s, r, va, zx, zy], tous = [...simples, pose.x, pose.y, pose.w]
+function image(t) {
+  const dt = avant ? (t - avant) / 1000 : 1 / 60; avant = t; if (calme.matches) simples.forEach((q) => q.poser(q.cible)); else simples.forEach((q) => q.pas(dt))
+  viser(calme.matches || (tire && Math.abs(pose.x.valeur - pose.x.cible) < 90)); if (!calme.matches) Object.values(pose).forEach((q) => q.pas(dt)); lire(); dessiner()
+  if (tous.some((q) => !q.repos)) requestAnimationFrame(image); else { tourne = false; avant = 0 }
+}
+const lancer = () => { if (!tourne) { tourne = true; requestAnimationFrame(image) } }
+const parler = (h) => { if (dit.dataset.h !== h) { dit.dataset.h = h; dit.innerHTML = h } }
+// La consigne reste connue : toucher un mot donne son explication au même endroit, sans la perdre.
+const consigner = (h) => { consigne = h; parler(h) }
+const montrer = (...k) => ['oui', 'verifier', 'montre', 'suite'].forEach((i) => { $('#' + i).hidden = !k.includes(i) })
+function lire() {
+  if (phase !== 'lire') return; const v = s.valeur
+  if (Math.abs(v - 2) > .02) parler(v <= 1.001 ? DIRE.jours : v <= 2 ? DIRE['["pains"]'] : DIRE[em.textContent])
+  if (s.cible >= 2.97 && v >= 2.94) redemander()
+}
+// Toute réponse affichée vient d'un appel à Python sur le fichier du moment.
+async function appeler(mot) {
+  phase = 'attend'; tire = null; s.cible = 3; prise.classList.add('pris'); lancer(); const n = ++numero, attente = () => { if (phase === 'attend' && Python.etat !== 'pret') parler(`${DIRE[mot]} <span>${Python.etat === 'charge' ? 'Ta ligne partira toute seule.' : ''}</span>`) }
+  Python.suivis.push(attente); attente(); const q = await Python.demander(`jours["pains"].${mot}()`, grand()); Python.suivis.splice(Python.suivis.indexOf(attente), 1); prise.classList.remove('pris'); return n === numero ? q : null
+}
+function tomber(q, refaire) { s.cible = 2; phase = 'panne'; if (!D) { de = null; vers = auMur() } reprise = refaire; parler(q.dit); decrirePrise(); lancer() }
+let reprise = null
+function envoler(avantPlaces) { de = avantPlaces; vers = places(); r.poser(0); r.cible = 1; decrirePrise(); lancer() }
+async function redemander() {
+  const q = await appeler('mean'); if (!q) return; if (!q.ok) return tomber(q)
+  const p = vers; ancienne = juste ? reponse : ''; reponse = q.t; phase = juste ? 'fin' : 'avis'; envoler(p)
+  if (juste) finir()
+  else { titre.textContent = 'Jessie peut-elle s\'y fier\u00a0?'; consigner(`${DIRE.mean} <span>Aucune erreur signalée.</span>`); montrer('oui', 'verifier') }
+}
+function finir() {
+  D = null; feuille.innerHTML = ''; consigner(`Python calculait bien&nbsp;: c'est le fichier qui était faux. <span>${aide ? 'Étape terminée&nbsp;: tu as corrigé l\'erreur.' : 'Étape terminée&nbsp;: tu as trouvé et corrigé l\'erreur.'}</span>`); prise.classList.add('pris'); prise.tabIndex = -1; montrer('suite'); history.replaceState({ reponse, ancienne, aide }, '')
+}
+// Vers « Repartir » : le pain part de là où il est. Au retour, cet écran retrouve sa fin et le fichier corrigé.
+$('#suite').addEventListener('click', () => { try { sessionStorage.setItem('neuf', JSON.stringify({ x: pose.x.valeur, y: pose.y.valeur, w: pose.w.valeur })) } catch {} })
+$('#oui').addEventListener('click', (e) => { if (e.currentTarget.getAttribute('aria-disabled')) return; e.currentTarget.setAttribute('aria-disabled', 'true'); consigner('Avec ce nombre, elle ferait environ 9 pains de trop chaque jour. <span>Vérifie d\'abord.</span>') })
+$('#verifier').addEventListener('click', verifier)
+async function verifier() {
+  montrer(); const p = vers; em.textContent = 'plot'; mesurer(); s.poser(3); titre.textContent = 'Quel jour ne va pas\u00a0?'; titre.focus({ preventScroll: true }); parler(DIRE.plot)
+  const q = await appeler('plot'); if (!q) return; if (!q.ok) return tomber(q, verifier)
+  D = q.dessin; feuille.innerHTML = D.svg; phase = 'cherche'; jour = 120; envoler(p); consigner('Tire le pain sur la courbe. <span>Lâche-le sur le jour qui ne va pas.</span>'); siChange()
+}
+function chercher() {
+  if (phase !== 'cherche') return; if (jour === FAUTE) return decouvrir(); rates++
+  consigner(`${fr(JOURS[jour].pains)} pains&nbsp;: un jour comme les autres. <span>${rates === 1 ? 'Un indice&nbsp;: un seul trait monte tout en haut.' : 'Va sur le trait qui monte, ou demande-moi.'}</span>`); if (rates > 1) montrer('montre')
+}
+$('#montre').addEventListener('click', () => { aide = true; montrer(); jour = FAUTE; decrirePrise(); lancer(); prise.classList.add('pris'); parler('Le voilà&nbsp;: 9&nbsp;000 pains en un seul jour.'); setTimeout(decouvrir, calme.matches ? 900 : 1700) })
+function decouvrir() {
+  if (phase !== 'cherche') return; phase = 'corrige'; tire = null; montrer(); prise.classList.add('pris'); prise.tabIndex = -1; r.poser(1); $('.faute p').textContent = 'pains, le ' + enDate(JOURS[FAUTE]); faute.hidden = false; envol = null; zx.poser(0); zy.poser(0)
+  titre.textContent = '9\u00a0000 pains, en un seul jour\u00a0?'; consigner('Dans son cahier, Jessie avait écrit 90. <span>Tire les deux zéros hors du nombre.</span>'); lancer(); trop.focus({ preventScroll: true })
+}
+// Les deux zéros suivent le doigt, un pour un ; lâchés loin ou lancés, ils partent.
+const doigt = suivi(); let zero = null, glisse = false
+trop.addEventListener('pointerdown', (e) => { if (zero || e.button || envol) return; zero = { id: e.pointerId, x: e.clientX - zx.valeur, y: e.clientY - zy.valeur, x0: e.clientX, y0: e.clientY }; glisse = false; doigt.vider(); doigt.noter(e.clientX, e.clientY); trop.setPointerCapture(e.pointerId) })
+trop.addEventListener('pointermove', (e) => { if (zero?.id !== e.pointerId) return; doigt.noter(e.clientX, e.clientY); if (Math.hypot(e.clientX - zero.x0, e.clientY - zero.y0) > 6) glisse = true; zx.poser(e.clientX - zero.x); zy.poser(e.clientY - zero.y); lancer() })
+const rendre = (e) => { if (zero?.id !== e.pointerId) return; zero = null; if (!glisse) return; const v = doigt.v; zx.vitesse = v.x; zy.vitesse = v.y; if (e.type === 'pointerup' && (Math.hypot(zx.valeur, zy.valeur) > 70 || Math.hypot(v.x, v.y) > 500)) partir(v); else { zx.cible = zy.cible = 0; lancer() } }
+trop.addEventListener('pointerup', rendre); trop.addEventListener('pointercancel', rendre)
+trop.addEventListener('click', () => { if (glisse) { glisse = false; return } if (!envol) partir({ x: 300, y: -300 }) })
+function partir(v) { envol = { x: zx.valeur, y: zy.valeur }; const n = Math.hypot(v.x, v.y) || 1; zx.cible = zx.valeur + (n > 80 ? v.x / n : .7) * 170; zy.cible = zy.valeur + (n > 80 ? v.y / n : .7) * 170; trop.style.pointerEvents = 'none'; lancer(); JOURS[FAUTE].pains = VRAI; Python.csv = fichier(); juste = true; corriger() }
+async function corriger() {
+  parler('90, comme dans le cahier. <span>Python relit le fichier.</span>'); titre.focus({ preventScroll: true })
+  const p = D ? auDessin() : vers, n = ++numero, [q] = await Promise.all([Python.demander('jours["pains"].plot()', grand()), new Promise((k) => setTimeout(k, 800))]); if (n !== numero) return
+  if (!q.ok) { faute.hidden = true; D = null; feuille.innerHTML = ''; de = null; vers = auMur(); prise.classList.remove('pris'); prise.tabIndex = 0; return tomber(q, corriger) }
+  faute.hidden = true; D = q.dessin; feuille.innerHTML = D.svg; phase = 'gueri'; s.cible = 3; jour = FAUTE; prise.classList.remove('pris'); prise.tabIndex = 0; envoler(p); $('.ligne').classList.add('change')
+  titre.textContent = 'Un autre jour sort-il du lot\u00a0?'; consigner('Non&nbsp;: la vague est revenue. <span>Touche plot, il redevient mean.</span>'); siChange()
+}
+function decrirePrise() {
+  const u = surDessin(); prise.setAttribute('aria-label', u ? 'Lire le dessin, jour après jour' : 'Lire la ligne, mot après mot'); prise.setAttribute('aria-valuemax', u ? 999 : 3); prise.setAttribute('aria-valuenow', u ? jour : Math.round(s.valeur)); if (u) prise.setAttribute('aria-valuetext', legende().join(', ')); else prise.removeAttribute('aria-valuetext')
+}
+// Après une panne, on reprend là où on en était : lire la ligne, tracer, ou relire le fichier.
+function repartir() { if (phase !== 'panne') return true; if (reprise) { const f = reprise; reprise = null; f(); return false } phase = 'lire'; return true }
+function aller(v) { if (!repartir() || phase !== 'lire') return; s.cible = v; lancer() }
+function changer() {
+  em.textContent = 'mean'; $('.ligne').classList.remove('change'); mesurer(); vers = auDessin(); phase = 'lire'; s.poser(2); r.poser(1); titre.textContent = 'En moyenne, combien de pains par jour\u00a0?'; consigner('Le fichier a changé. <span>Redemande&nbsp;: tire le pain jusqu\'au bout.</span>'); decrirePrise(); lancer()
+}
+mots.forEach((k, i) => k.addEventListener('click', () => {
+  if (i === 2 && phase === 'gueri') return changer(); if (phase === 'lire' || phase === 'panne') return aller(i + 1); if (phase === 'attend') return
+  const h = `${DIRE[i === 2 ? em.textContent : k.textContent]} <span>Touche encore pour revenir.</span>`; parler(dit.dataset.h === h ? consigne : h)
+}))
+// Un pixel vaut plusieurs jours : à moins de quatorze pixels du trait, le pain va dessus.
+const auJour = (a) => { a -= M.g; const p = D.pts; if (phase === 'cherche' && Math.abs(a - p[FAUTE][0]) < 14) return FAUTE; return borne(Math.round((a - p[0][0]) / (p[999][0] - p[0][0]) * 999), 0, 999) }
+const suivre2 = (a) => { const k = auJour(a); if (k !== jour) { jour = k; decrirePrise() } lancer() }
+prise.addEventListener('pointerdown', (e) => { if (tire || e.button || !['lire', 'panne', 'cherche', 'gueri'].includes(phase)) return; arriver(); if (!repartir()) return; tire = { id: e.pointerId, d: e.clientX - pose.x.valeur, x0: e.clientX }; prise.setPointerCapture(e.pointerId) })
+mur.addEventListener('pointerdown', (e) => { if (!surDessin() || tire || e.button) return; tire = { id: e.pointerId, d: 0, x0: NaN }; mur.setPointerCapture(e.pointerId); suivre2(e.clientX) })
+addEventListener('pointermove', (e) => { if (tire?.id !== e.pointerId) return; if (surDessin()) suivre2(e.clientX - tire.d); else if (phase === 'lire') { s.poser(sDe(e.clientX - tire.d)); lancer() } })
+const lacher = (e) => { if (tire?.id !== e.pointerId) return; const bouge = !(Math.abs(e.clientX - tire.x0) < 4); tire = null; if (phase === 'lire') { s.cible = s.valeur < 2 ? Math.round(s.valeur) : s.valeur > 2.35 ? 3 : 2; lancer() } else if (e.type === 'pointerup' && bouge) chercher() }; addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher)
+prise.addEventListener('keydown', (e) => {
+  if (phase === 'cherche' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return chercher() }
+  const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 30, PageDown: -30 }[e.key]; if (!d) return; e.preventDefault()
+  if (surDessin()) { const a = jour; jour = borne(jour + d, 0, 999); if (phase === 'cherche' && (a - FAUTE) * (jour - FAUTE) < 0) jour = FAUTE; decrirePrise(); lancer(); if (phase === 'cherche' && jour === FAUTE) setTimeout(() => { if (jour === FAUTE) decouvrir() }, 700) } else aller(borne(Math.round(s.cible) + Math.sign(d), 0, 3))
+})
+// L'arrivée depuis « Voir » : le pain part de là où il était.
+let venu = null; try { venu = JSON.parse(sessionStorage.getItem('doute')); sessionStorage.removeItem('doute') } catch {}
+function arriver() { if (va.cible === 1 && !va.repos) { va.poser(1); viser(true) } }
+Python.suivis.push(() => { if (phase === 'panne' && Python.etat === 'pret') { if (reprise) repartir(); else consigner('Python est revenu. <span>Tire le pain jusqu\'au bout.</span>') } })
+annoncer($('#python')); mesurer(); vers = auMur(); viser(true); if (venu && !calme.matches) { va.poser(0); va.cible = 1; pose.x.poser(venu.x); pose.y.poser(venu.y); pose.w.poser(venu.w) } else va.poser(1)
+consigne = dit.innerHTML
+const fini = performance.getEntriesByType('navigation')[0]?.type === 'back_forward' ? history.state : null
+if (fini?.reponse) { JOURS[FAUTE].pains = VRAI; Python.csv = fichier(); juste = true; ({ reponse, ancienne, aide } = fini); phase = 'fin'; s.poser(3); r.poser(1); va.poser(1); vers = places(); finir(); viser(true) }
+dessiner(); document.documentElement.classList.remove('arrive'); lancer(); Python.demarrer()
+// La taille change : tout se replace, et Python redessine à la bonne taille.
+let bientot = 0
+function siChange() { const c = grand(); if (Math.abs(D.pts[999][0] - (c.w - c.d)) > 2) retailler() }
+async function retailler() { if (!D || phase === 'attend' || envol && phase === 'corrige') return; const n = ++numero, q = await Python.demander('jours["pains"].plot()', grand()); if (n !== numero || !q.ok) return; D = q.dessin; feuille.innerHTML = D.svg; de = null; r.poser(1); vers = places(); viser(true); dessiner() }
+let taille = [innerWidth, innerHeight]
+addEventListener('resize', () => { if (taille[0] === innerWidth && taille[1] === innerHeight) return; taille = [innerWidth, innerHeight]; mesurer(); de = null; r.poser(1); vers = places(); viser(true); dessiner(); clearTimeout(bientot); bientot = setTimeout(retailler, 200) })
+document.fonts.ready.then(() => { mesurer(); if (r.repos) vers = places(); dessiner() })
+</script>
+</body>
+</html>

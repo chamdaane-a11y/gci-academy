@@ -1,0 +1,77 @@
+'use strict'
+// Les six questions de « Nettoyer les données » : leur ligne, leur geste, leurs phrases. Données et juges : app/questions.js, non modifié.
+const DIRE = {
+  boutique: 'La colonne des boutiques.', ville: 'La colonne des villes.', pains: 'La colonne des pains.', recette: 'La colonne des recettes.', ouverture: 'La colonne des dates d\'ouverture.',
+  ventes: 'Le tableau des boutiques, déjà ouvert. Une ligne par boutique.', recettes: 'Le tableau des recettes, déjà ouvert.', reponses: 'Le tableau des réponses, déjà ouvert.', ouvertures: 'Le tableau des ouvertures, déjà ouvert.',
+  fillna: 'fillna remplit les cases vides, ici avec un 0.', mean: 'mean additionne tout, puis partage.', groupby: 'groupby fait une pile par nom.', sum: 'sum additionne tout.', idxmax: 'idxmax donne le nom qui a le plus grand nombre.', idxmin: 'idxmin donne le nom qui a le plus petit nombre.',
+  replace: 'replace remplace un texte par un autre, partout.', max: 'max garde le plus grand.', min: 'min garde le plus petit.', count: 'count compte les cases remplies.', set_index: 'set_index donne à chaque ligne le nom de sa boutique.', astype: 'astype change le type&nbsp;: int veut dire nombre entier.',
+  drop_duplicates: 'drop_duplicates retire les lignes répétées.', apply: 'apply fait la même chose à chaque case.', to_datetime: 'to_datetime change un texte en date.', median: 'median donne la valeur du milieu.', nunique: 'nunique compte les noms différents.', unique: 'unique liste les noms différents.',
+  value_counts: 'value_counts compte chaque nom.', sort_values: 'sort_values range du plus petit au plus grand.', dropna: 'dropna retire les cases vides.', head: 'head garde les premières lignes.', tail: 'tail garde les dernières lignes.', nlargest: 'nlargest garde les plus grands.',
+  lower: 'lower met tout en minuscules.', upper: 'upper met tout en majuscules.', capitalize: 'capitalize met une majuscule au début.', title: 'title met une majuscule à chaque mot.', strip: 'strip nettoie le début et la fin du texte.', round: 'round arrondit.',
+}
+// L'ordre commence par un mot déjà connu, mean ; un seul mot est nouveau dans la première question.
+const MODULE = [
+  {
+    id: 'moyenne', nom: 'ventes', ligne: ['ventes', '["pains"]', '.fillna(0)', '.mean()'], juste: ['ventes', '["pains"]', '.mean()'], retire: 2,
+    debut: 'Douze boutiques, un nouveau fichier. <span>Un mot nouveau&nbsp;: fillna. Tire le pain sous la ligne.</span>',
+    unite: () => 'pains par boutique', sens: 'en moyenne', oui: 'Une boutique n\'a pas donné son chiffre. <span>Vérifie d\'abord.</span>',
+    cherche: 'Quel nombre n\'était pas dans le fichier\u00a0?', mot: 3, depart: 2, consigne: 'Tire le pain sous fillna et regarde les cases. <span>Puis tire le nombre en trop hors du tableau.</span>',
+    indice: 'Regarde Femi, avant et après fillna. <span>A-t-elle vraiment vendu 0 pain&nbsp;?</span>', montre: 'Le voilà&nbsp;: le 0 de Femi. <span>Dans le fichier, sa case est vide.</span>',
+    repare: 'fillna est parti, et la case de Femi est vide. <span>Redemande&nbsp;: tire le pain jusqu\'au bout.</span>', la: 2,
+    piste: 'Femi n\'a pas donné son chiffre. <span>Un vide ne doit pas compter pour 0.</span>',
+    fin: 'Un vide n\'est pas un 0&nbsp;: Python compte maintenant les 11 boutiques connues.',
+  },
+  {
+    id: 'ville', nom: 'ventes', ligne: ['ventes', '.groupby("ville")', '["pains"]', '.sum()', '.idxmax()'], juste: ['ventes', '.replace("cotonou", "Cotonou")', '.groupby("ville")', '["pains"]', '.sum()', '.idxmax()'], ajoute: [1],
+    dire: { groupby: 'groupby fait une pile par nom de ville.', sum: 'sum additionne les pains de chaque pile.', idxmax: 'idxmax donne le nom de la plus haute pile.' },
+    debut: 'Les mêmes boutiques, rangées par ville. <span>Trois mots nouveaux&nbsp;: tire doucement le pain, un mot après l\'autre.</span>',
+    unite: (t) => t ? `${t} pains` : 'la ville qui vend le plus', sens: 'la plus haute pile', oui: 'Le fichier parle de trois villes, Python en a compté quatre. <span>Vérifie d\'abord.</span>',
+    cherche: 'Combien de villes vois-tu\u00a0?', mot: 4, consigne: 'Lis les noms sous les piles. <span>Si deux piles sont la même ville, pose l\'une sur l\'autre.</span>',
+    indice: 'Deux piles portent presque le même nom. <span>Regarde la première lettre.</span>', montre: 'cotonou et Cotonou&nbsp;: la même ville. <span>Une majuscule suffit à en faire deux.</span>',
+    repare: 'Un mot nouveau&nbsp;: replace écrit Cotonou partout. <span>Redemande&nbsp;: tire le pain jusqu\'au bout.</span>', la: 5,
+    piste: 'Cotonou est écrit de deux façons dans le fichier. <span>Corrige le nom, puis additionne les pains de chaque ville.</span>',
+    fin: 'Une majuscule faisait deux villes, et Python n\'a rien signalé.',
+  },
+  {
+    // Ici, Python a raison du premier coup : vérifier ne veut pas dire toujours corriger.
+    id: 'boutique', nom: 'ventes', sain: true, ligne: ['ventes', '.set_index("boutique")', '["pains"]', '.idxmax()'], juste: ['ventes', '.set_index("boutique")', '["pains"]', '.idxmax()'],
+    debut: 'Le même fichier, avec tous ses défauts. <span>Un mot nouveau&nbsp;: set_index. Tire le pain sous la ligne.</span>',
+    unite: () => 'la plus grande vente', sens: 'de tout le fichier',
+    cherche: 'Un défaut du fichier change-t-il la réponse\u00a0?', mot: 3, depart: 3, consigne: 'Femi n\'a pas de chiffre, et cotonou est mal écrit. <span>Une vente connue dépasse-t-elle celle de Jessie&nbsp;?</span>',
+    piste: 'On cherche le nom de la boutique qui a le plus grand nombre de pains.', la: 0,
+    fin: 'Les défauts ne changent pas cette réponse. Une réserve&nbsp;: Femi n\'a rien donné.',
+  },
+  {
+    id: 'recette', nom: 'recettes', geste: 'lettre', ligne: ['recettes', '["recette"]', '.max()'], juste: ['recettes', '["recette"]', '.str.replace(" F", "")', '.astype(int)', '.max()'], ajoute: [2, 3],
+    dire: { replace: 'replace efface le F, et l\'espace juste avant.' },
+    debut: 'Un autre fichier&nbsp;: la recette de chaque boutique, en francs. <span>Tire le pain sous la ligne.</span>',
+    unite: () => 'la plus grosse recette', sens: 'selon Python', oui: 'Jessie a gagné 12500 F. <span>Vérifie d\'abord.</span>',
+    cherche: 'Pourquoi pas 12500\u00a0?', mot: 2, depart: 2, consigne: 'Python lit ici des mots, pas des nombres. <span>Tire hors du tableau ce qui l\'en empêche.</span>',
+    indice: 'Python compare les mots signe par signe&nbsp;: 9 passe après 1. <span>Qu\'est-ce qui n\'est pas un chiffre&nbsp;?</span>', montre: 'Le voilà&nbsp;: le F. <span>À cause de lui, 9800 F est un mot, pas un nombre.</span>',
+    repare: 'Deux mots nouveaux&nbsp;: replace efface le F, astype(int) en fait des nombres. <span>Redemande.</span>', la: 4,
+    piste: 'À cause du F, la colonne est du texte. <span>Efface-le, puis fais des nombres avec astype(int).</span>',
+    fin: 'Avec un F, c\'est du texte. Sans lui, Python compare de vrais nombres.',
+  },
+  {
+    id: 'compte', nom: 'reponses', geste: 'ligne', ligne: ['reponses', '["boutique"]', '.count()'], juste: ['reponses', '.drop_duplicates()', '["boutique"]', '.count()'], ajoute: [1],
+    dire: { count: 'count compte les cases remplies de la colonne.' },
+    debut: 'Un autre fichier&nbsp;: les réponses des boutiques. <span>Un mot nouveau&nbsp;: count. Tire le pain sous la ligne.</span>',
+    unite: () => 'boutiques', sens: 'ont répondu', oui: 'Une boutique a pu répondre deux fois. <span>Vérifie d\'abord.</span>',
+    cherche: 'Chaque boutique est-elle là une seule fois\u00a0?', mot: 1, depart: 1, consigne: 'Lis les noms, un par un. <span>Si deux lignes disent la même chose, pose l\'une sur l\'autre.</span>',
+    indice: 'Cherche un nom qui revient. <span>Il commence par un E.</span>', montre: 'Les voilà&nbsp;: Essi a répondu deux fois. <span>Même nom, même ville, mêmes pains.</span>',
+    repare: 'Un mot nouveau&nbsp;: drop_duplicates retire les lignes répétées. <span>Redemande&nbsp;: tire le pain.</span>', la: 2,
+    piste: 'Une boutique est écrite deux fois. <span>drop_duplicates() retire les lignes répétées.</span>',
+    fin: 'Essi était écrite deux fois. Compter des lignes n\'est pas compter des boutiques.',
+  },
+  {
+    id: 'date', nom: 'ouvertures', geste: 'jour', ligne: ['ouvertures', '["ouverture"]', '.min()'], juste: ['ouvertures', '["ouverture"]', '.apply(pd.to_datetime, dayfirst=True)', '.min()'], ajoute: [2],
+    dire: { apply: 'apply change chaque texte en date&nbsp;; dayfirst, le jour en premier.', min: 'min garde le plus petit&nbsp;: pour une date, la première.' },
+    debut: 'Un dernier fichier&nbsp;: le jour où chaque boutique a ouvert. <span>Tire le pain sous la ligne.</span>',
+    unite: () => 'la première ouverture', sens: 'selon Python', oui: 'Codjo a ouvert en novembre. <span>Vérifie d\'abord.</span>',
+    cherche: 'Dans ces dates, où est le jour\u00a0?', mot: 2, depart: 2, consigne: 'Pour Python, ce sont des mots&nbsp;: 01 passe avant 28. <span>Montre-lui le jour&nbsp;: touche-le dans une date.</span>',
+    indice: 'Regarde 28/11/2026. <span>Il n\'y a pas de mois numéro 28.</span>', montre: 'Les voilà&nbsp;: le jour est écrit en premier. <span>Puis le mois, puis l\'année.</span>',
+    repare: 'Un mot nouveau&nbsp;: to_datetime en fait de vraies dates, le jour d\'abord. <span>Redemande.</span>', la: 3,
+    piste: 'Ces dates sont encore du texte. <span>pd.to_datetime, avec dayfirst=True, en fait de vraies dates.</span>',
+    fin: 'En texte, une date se trie par le jour. Python lit maintenant de vraies dates.',
+  },
+].map((m) => ({ ...QUESTIONS.find((q) => q.id === m.id), ...m }))

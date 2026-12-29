@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nettoyer les données, GCI Academy X SCITI</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="demander.css?v=4"><link rel="stylesheet" href="nettoyer.css?v=7">
+<script>try { if (sessionStorage.getItem('module') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('arrive') } catch {}</script>
+</head>
+<body>
+<header class="tete"><p class="marque"><a href="./">GCI Academy X SCITI<small>Projet personnel, non officiel</small></a></p><p id="python"></p></header>
+<main>
+  <h1 tabindex="-1"></h1>
+  <section class="mur" aria-label="Les données"><div class="cols" aria-hidden="true"></div></section>
+  <table><thead><tr><th scope="col">ta question</th><th scope="col">ta ligne</th><th scope="col">la réponse</th></tr></thead><tbody></tbody></table>
+  <p class="dit" aria-live="polite"></p>
+  <div class="place"><div class="fente"><div class="ligne code"></div></div><input class="code" id="champ" aria-label="Ta ligne de code" hidden autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go"></div>
+  <div class="rail"></div>
+  <div class="pied"><button class="plein" id="emporter">Emporter mon travail</button><a class="second" href="./">Retour à l'accueil</a><p class="note">Ton travail est un notebook&nbsp;: il s'ouvre dans Google Colab ou Jupyter.</p></div>
+  <div id="pain" role="slider" tabindex="0" aria-label="Lire la ligne, mot après mot" aria-valuemin="0"></div>
+  <div class="actions"><button class="plein" id="oui" hidden>Oui</button><button class="plein" id="verifier" hidden>Je vérifie</button><button class="plein" id="suite" hidden>Question suivante</button><button class="plein" id="lire" hidden>Lire ma ligne</button><button class="second" id="annuler" hidden>Annuler</button></div>
+  <button class="second" id="ecrire" hidden>Écrire<span>&nbsp;la ligne</span></button>
+  <canvas aria-hidden="true"></canvas>
+</main>
+<script src="commun.js"></script><script src="landing.js"></script><script src="app/erreurs.js"></script><script src="app/questions.js?v=9"></script><script src="demander.js?v=7"></script><script src="app/scene.js?v=9"></script>
+<script src="nettoyer-questions.js?v=3"></script><script src="nettoyer.js?v=12"></script>
+</body>
+</html>

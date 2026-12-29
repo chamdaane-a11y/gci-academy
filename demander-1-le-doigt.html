@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le doigt sur la ligne, GCI Academy X SCITI</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="demander.css?v=4">
+<style>
+:root { --fond: #16289b; --encre: #fff; --pale: #a9b7ff; }
+main { position: relative; display: flex; flex-direction: column; height: 100svh; min-height: 560px; padding: 76px 40px 18px; overflow: hidden; }
+h1 { font-size: clamp(27px, 3.3vw, 62px); }
+.mur { flex: 1; min-height: 0; margin: 18px 0 14px; }
+.dit { min-height: 1.3em; font-size: clamp(18px, 1.75vw, 32px); line-height: 1.3; font-weight: 600; text-wrap: balance; }
+.ligne { display: flex; align-self: flex-start; margin-left: -.04em; line-height: 1.12; user-select: none; -webkit-user-select: none; }
+.mot { position: relative; font: inherit; color: var(--pale); transition: color 160ms ease; } .mot.lu-ici { color: #fff; }
+@media (hover: hover) and (pointer: fine) { .mot:hover { color: #fff; } }
+.mot em { position: relative; z-index: 0; display: inline-block; font-style: normal; transition: color 160ms ease, transform 160ms cubic-bezier(.23,1,.32,1); } .mot em::before { content: ""; position: absolute; z-index: -1; inset: .15em -.01em .12em; border-radius: .08em; background: #f5c531; opacity: 0; transition: opacity 160ms ease; } .change .mot em { color: #1d1a12; } .change .mot em::before { opacity: 1; } .change .mot:active em { transform: scale(.97); }
+.rail { height: 74px; } canvas { z-index: 1; }
+#pain { position: absolute; z-index: 3; width: 104px; height: 74px; margin-left: -52px; border-radius: 40px; touch-action: none; cursor: grab; } #pain:active { cursor: grabbing; } #pain.pris { pointer-events: none; outline: 0; }
+.dit small { display: block; margin-top: 2px; font-size: 15px; font-weight: 450; color: var(--pale); }
+@media (max-width: 899px) { main { padding: 58px 16px 10px; } .mur { margin: 12px 0 10px; } .dit { min-height: 3.9em; } .rail { height: 62px; } #pain { height: 62px; width: 84px; margin-left: -42px; } .mot { padding: 8px 0 4px; } .dit small { font-size: 14px; } }
+.suite { position: absolute; z-index: 4; bottom: 31px; background: #fff; color: #16289b; } .suite.attend { visibility: hidden; } @media (max-width: 899px) { .suite { left: 16px; right: 16px; bottom: 18px; } }
+.arrive :is(.dit, .ligne) { opacity: 0; }
+</style>
+<script>try { if (sessionStorage.getItem('semaine') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('arrive') } catch {}</script>
+</head>
+<body>
+<header class="tete"><p class="marque"><a href="./">GCI Academy X SCITI<small>Projet personnel, non officiel</small></a></p><p id="python"></p></header>
+<main>
+  <h1>Combien de pains, le pire jour de Jessie&nbsp;?</h1>
+  <div class="mur"></div>
+  <p class="dit" aria-live="polite">Voici mille jours. Tire le pain sous la ligne.</p>
+  <div class="ligne code"><button class="mot">jours</button><button class="mot">["pains"]</button><button class="mot">.<em>min</em>()</button></div>
+  <div class="rail"></div>
+  <div id="pain" role="slider" tabindex="0" aria-label="Lire la ligne, mot après mot" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"></div>
+  <a class="plein suite attend" href="voir.html?v=15">Et en image&nbsp;?</a>
+  <canvas aria-hidden="true"></canvas>
+</main>
+<script src="commun.js"></script><script src="landing.js"></script><script src="app/erreurs.js"></script><script src="demander.js?v=7"></script>
+<script>
+let tire = null
+const cadre = $('main'), mots = $$('.mot'), em = $('.mot em'), prise = $('#pain'), dit = $('.dit'), BLANC = '#fff', PALE = '#a9b7ff', BLEU = '#16289b', ORDRE = JOURS.map((_, i) => i).sort((a, b) => JOURS[a].pains - JOURS[b].pains)
+const rang = []; ORDRE.forEach((i, r) => { rang[i] = r })
+const DATES = JOURS.map((j) => j.d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }))
+let x, M, G, bornes = [], petit, tourne = false, avant = 0, phase = 'lire', reponse = null, faits = 0
+const s = ressort(240, 21), r = ressort(240, 21), plein = ressort(260, 28)   // comp-carte-designbookmark
+// L'arrivée depuis le tableau de Jessie : ses sept lignes et le pain partent de là où ils étaient. Ressort plus lent, réglé à l'œil.
+const venue = ressort(60, 15, 1); let depuis = null; try { depuis = JSON.parse(sessionStorage.getItem('semaine')); sessionStorage.removeItem('semaine') } catch {}
+if (depuis?.sept?.length === 7 && !calme.matches) { venue.poser(0); venue.cible = 1 } else depuis = null
+const arriver = () => { if (depuis) { depuis = null; venue.poser(1); lancer() } }
+function mesurer() {
+  petit = innerWidth < 900; const o = cadre.getBoundingClientRect(), l = $('.ligne'), dispo = innerWidth - (petit ? 32 : 80)
+  l.style.fontSize = '100px'; l.style.fontSize = Math.min(100 * dispo / l.getBoundingClientRect().width, cadre.clientHeight * .185) + 'px'
+  x = toile($('canvas'), cadre.clientWidth, cadre.clientHeight); const m = $('.mur').getBoundingClientRect(), q = $('.rail').getBoundingClientRect()
+  M = { g: m.left, y: m.top - o.top, l: m.width, h: m.height, W: cadre.clientWidth, rail: q.top - o.top + q.height / 2 }
+  const corps = petit ? 20 : 22, pasY = corps * 1.4, nl = Math.max(4, Math.floor(M.h / pasY)), pasX = petit ? 212 : 250, cols = petit ? 20 : Math.round(Math.sqrt(1000 * M.l / M.h / 1.75)), rangs = Math.ceil(1000 / cols)
+  G = { corps, pasY, nl, pasX, fuite: Math.max(0, Math.ceil(1000 / nl) * pasX - M.l), cols, lc: M.l / cols, hc: M.h / rangs, serre: Math.min(M.h / rangs * 1.02, M.l / cols / 2.02) }
+  const b = mots.map((k) => k.getBoundingClientRect()), pw = petit ? 26 : 38; bornes = [b[0].left + pw * .87, b[0].right, b[1].right, Math.min(b[2].right, innerWidth - pw * .8)]
+}
+const xDe = (v) => { v = borne(v, 0, 3); const k = Math.min(2, Math.floor(v)); return entre(bornes[k], bornes[k + 1], v - k) }
+const sDe = (a) => { if (a <= bornes[0]) return 0; for (let k = 0; k < 3; k++) if (a < bornes[k + 1]) return k + (a - bornes[k]) / (bornes[k + 1] - bornes[k]); return 3 }
+// D'abord la semaine se range (e jusqu'à 0,7), puis les autres jours arrivent de gauche à droite : rien ne se croise.
+const vu = (e, x0) => e >= 1 ? 1 : borne((e - .7 - .14 * borne(x0 / M.W)) / .12)
+function septPremiers(e, haut) {
+  depuis.sept.forEach((q, i) => {
+    const x0 = M.g + Math.floor(i / G.nl) * G.pasX, y0 = haut + (i % G.nl) * G.pasY, corps = entre(q.cj, G.corps, e), xj = entre(q.xj, x0, e), yj = entre(q.yj + q.cj * .04, y0, e)
+    x.textAlign = 'left'; x.fillStyle = PALE; x.font = `450 ${corps.toFixed(1)}px "Roboto Flex"`; x.globalAlpha = borne(1 - e * 4); x.fillText(q.nom, xj, yj); x.globalAlpha = .55 * borne(e * 4 - 1); x.fillText(DATES[i], xj, yj)
+    x.textAlign = 'center'; x.fillStyle = BLANC; x.globalAlpha = entre(1, .6, e); x.font = `700 ${entre(q.cn, G.corps, e).toFixed(1)}px "Roboto Flex"`; x.fillText(JOURS[i].pains, entre(q.xn, x0 + (petit ? 176 : 206), e), entre(q.yn + q.cn * .05, y0, e))
+  }); x.globalAlpha = 1
+}
+function dessiner() {
+  const v = borne(s.valeur, 0, 3), a = borne(v), b = doux(v - 1), c = borne(v - 2), fin = borne(r.valeur, 0, 1.2), max = em.textContent === 'max', haut = M.y + G.corps * .7
+  const e = depuis ? borne(venue.valeur) : 1; g = doux(e / .7); $('.ligne').style.opacity = dit.style.opacity = depuis ? borne((e - .7) / .22) : ''
+  x.clearRect(0, 0, M.W, cadre.clientHeight); x.textBaseline = 'middle'; x.fillStyle = BLANC
+  const corps = entre(G.corps, G.serre, b), glisse = G.fuite * doux(a), garde = 20, seuil = c * (1000 - garde)
+  if (depuis) { septPremiers(g, haut); pain(x, entre(depuis.x, xDe(v), g), entre(depuis.y, M.rail, g), entre(depuis.w, petit ? 46 : 66, g), BLEU) }
+  x.save(); x.beginPath(); x.rect(0, M.y - 4, M.W, M.h + 8); x.clip()
+  for (let i = depuis ? 7 : 0; i < 1000; i++) {
+    const x0 = M.g + Math.floor(i / G.nl) * G.pasX - glisse, y0 = haut + (i % G.nl) * G.pasY; if (b === 0 && (x0 > M.W || x0 < -G.pasX)) continue
+    const xn = x0 + (petit ? 176 : 206), x1 = M.g + (i % G.cols + .5) * G.lc, y1 = M.y + (Math.floor(i / G.cols) + .5) * G.hc
+    if (b < .5 && x0 < M.W && x0 > -G.pasX) { x.font = `450 ${G.corps}px "Roboto Flex"`; x.textAlign = 'left'; x.globalAlpha = (.55 + .45 * a) * (1 - b * 2) * vu(e, x0); x.fillStyle = PALE; x.fillText(DATES[i], x0, y0) }
+    // Du plus grand au plus petit pour min, l'inverse pour max. Les vingt derniers attendent Python.
+    const place = max ? rang[i] : 999 - rang[i], reste = c === 0 ? 1 : borne((place - seuil) / 30 + 1), al = reste * (1 - borne(fin * 2)); if (al <= .01 || i === reponse) continue
+    x.globalAlpha = al * vu(e, x0) * (.6 + .4 * Math.max(a, b)) * (1 - .6 * Math.sin(Math.PI * b)); x.fillStyle = BLANC; x.textAlign = 'center'; x.font = `700 ${(corps * (1 + (petit ? 1.6 : .9) * c ** 6)).toFixed(1)}px "Roboto Flex"`
+    x.fillText(JOURS[i].pains, entre(borne(xn, -200, M.W + 200), x1, b), entre(y0, y1, b))
+  }
+  x.restore(); x.globalAlpha = 1
+  let pa = xDe(v), pb = M.rail, pw = petit ? 46 : 66
+  if (reponse !== null) {
+    const x1 = M.g + (reponse % G.cols + .5) * G.lc, y1 = M.y + (Math.floor(reponse / G.cols) + .5) * G.hc, grand = Math.min(M.h * (petit ? .6 : .86), M.l * .38), t = Math.max(0, fin), n = String(JOURS[reponse].pains)
+    x.font = `800 ${entre(G.serre * 1.9, grand, t).toFixed(1)}px "Roboto Flex"`; x.textAlign = 'center'; x.fillStyle = BLANC; const large = x.measureText(n).width, g0 = M.g + grand * .74, yc = M.y + M.h * (petit ? .4 : .5)
+    x.letterSpacing = '-.03em'; x.fillText(n, entre(x1, g0 + large / 2, t), entre(y1, yc, t)); x.letterSpacing = '0px'
+    pa = entre(pa, M.g + grand * .31, t); pb = entre(pb, yc - grand * .03, t) - Math.sin(borne(t) * Math.PI) * 30; pw = entre(pw, grand * .62, t)
+    x.globalAlpha = borne(t * 3 - 2); x.textAlign = 'left'; x.font = `600 ${petit ? 20 : 34}px "Roboto Flex"`; if (petit) x.fillText('le ' + enDate(JOURS[reponse]), M.g, yc + grand * .62); else { x.fillText('pains', g0 + large + 34, yc - 20); x.fillText('le ' + enDate(JOURS[reponse]), g0 + large + 34, yc + 24) }; x.globalAlpha = 1
+  }
+  if (!depuis) pain(x, pa, pb, pw, BLEU); prise.style.transform = `translate(${xDe(v)}px, ${M.rail - prise.offsetHeight / 2}px)`; prise.style.top = '0'; prise.style.left = '0'
+  mots.forEach((k, i) => k.classList.toggle('lu-ici', v > i + .02)); prise.setAttribute('aria-valuenow', Math.round(v))
+}
+function image(t) {
+  const dt = avant ? (t - avant) / 1000 : 1 / 60; avant = t; if (calme.matches) [s, r, venue].forEach((q) => q.poser(q.cible)); else [s, r, venue].forEach((q) => q.pas(dt)); if (depuis && venue.valeur > .995) { depuis = null; venue.poser(1) }
+  dire(); dessiner(); if ([s, r, venue].some((q) => !q.repos)) requestAnimationFrame(image); else { tourne = false; avant = 0 }
+}
+const lancer = () => { if (!tourne) { tourne = true; requestAnimationFrame(image) } }
+const parler = (h) => { if (dit.dataset.h !== h) { dit.dataset.h = h; dit.innerHTML = h } }
+function dire() {
+  if (phase !== 'lire') return; const v = s.valeur
+  if (v > .02) parler(v <= 1.001 ? MOTS.jours : v <= 2.001 ? MOTS['["pains"]'] : MOTS[`.${em.textContent}()`])
+  if (s.cible >= 2.97 && v >= 2.94) envoyer()
+}
+async function envoyer() {
+  phase = 'attend'; tire = null; s.cible = 3; prise.classList.add('pris'); const mot = em.textContent, attente = () => { if (phase === 'attend' && Python.etat !== 'pret') parler(`${Python.dit}${Python.etat === 'charge' ? ' Ta ligne partira toute seule.' : ''}`) }
+  Python.suivis.push(attente); attente(); const q = await Python.demander(`jours["pains"].${mot}()`); Python.suivis.splice(Python.suivis.indexOf(attente), 1)
+  if (!q.ok) { phase = 'lire'; prise.classList.remove('pris'); s.cible = 2; lancer(); phase = 'panne'; parler(q.dit); return }
+  phase = 'su'; reponse = trouver(q.n); r.poser(0); r.cible = 1; faits++; if (document.activeElement === prise) mots[2].focus({ preventScroll: true }); $('.ligne').classList.add('change'); lancer()
+  parler(faits === 1 ? 'min donne le plus petit. Et son meilleur jour&nbsp;? Touche min, il devient max.' : `Étape terminée&nbsp;: tu as changé un mot, et la réponse a changé.`)
+  if (faits > 1) finir(mot, q.n); else preparer()
+}
+// Vers « Voir » : le pain part de là où il est. Au retour, cet écran retrouve sa fin.
+const suite = $('.suite')
+function finir(mot, n) { suite.classList.remove('attend'); history.replaceState({ mot, n }, '') }
+suite.addEventListener('click', () => { const g = Math.min(M.h * (petit ? .6 : .86), M.l * .38); try { sessionStorage.setItem('image', JSON.stringify({ x: M.g + g * .31, y: M.y + M.h * (petit ? .4 : .5) - g * .03, w: g * .62 })) } catch {} })
+// matplotlib pèse 24 Mo : ses fichiers arrivent pendant qu'on finit ici. Si ça rate, « Voir » les demandera lui-même.
+function preparer() { for (const f of ['matplotlib-3.5.2-cp312-cp312-pyodide_2024_0_wasm32', 'fonttools-4.51.0-py3-none-any', 'pillow-10.2.0-cp312-cp312-pyodide_2024_0_wasm32']) fetch(`https://cdn.jsdelivr.net/pyodide/v0.26.2/full/${f}.whl`, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => {}) }
+function reprendre(v) { suite.classList.add('attend'); phase = 'lire'; prise.classList.remove('pris'); r.poser(0); reponse = null; s.cible = v }
+function aller(v, direct) { if (phase === 'attend') return; if (phase !== 'lire') reprendre(v); if (direct) s.poser(v); else s.cible = v; lancer() }
+mots.forEach((k, i) => k.addEventListener('click', () => {
+  if (phase === 'attend') return
+  if (i === 2 && $('.ligne').classList.contains('change') && phase === 'su') {
+    em.textContent = em.textContent === 'min' ? 'max' : 'min'; $('.ligne').classList.remove('change'); mesurer(); reprendre(2); lancer()
+    $('h1').textContent = em.textContent === 'max' ? 'Combien de pains, son meilleur jour\u00a0?' : 'Combien de pains, son pire jour\u00a0?'; phase = 'change'; parler('Tire le pain jusqu\'au bout.'); return
+  }
+  aller(i + 1)
+}))
+prise.addEventListener('pointerdown', (e) => { if (tire !== null || phase === 'attend' || phase === 'su') return; tire = { id: e.pointerId, d: e.clientX - xDe(s.valeur) }; prise.setPointerCapture(e.pointerId); if (phase !== 'lire') phase = 'lire' })
+addEventListener('pointermove', (e) => { if (tire?.id !== e.pointerId || phase !== 'lire') return; s.poser(sDe(e.clientX - tire.d)); lancer() })
+// Entre deux mots, le pain finit sur le plus proche : on ne reste jamais au milieu d'un passage.
+const lacher = (e) => { if (tire?.id !== e.pointerId) return; tire = null; if (phase === 'lire') { s.cible = s.valeur < 2 ? Math.round(s.valeur) : s.valeur > 2.35 ? 3 : 2; lancer() } }; addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher)
+prise.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d || phase === 'su') return; e.preventDefault(); aller(borne(Math.round(s.cible) + d, 0, 3)) })
+addEventListener('pointerdown', arriver, true); addEventListener('keydown', arriver, true); mots.forEach((k) => k.addEventListener('click', arriver, true))
+annoncer($('#python')); mesurer(); dessiner(); document.documentElement.classList.remove('arrive'); if (depuis) lancer(); Python.demarrer()
+const fini = performance.getEntriesByType('navigation')[0]?.type === 'back_forward' ? history.state : null
+if (fini?.n) { em.textContent = fini.mot; mesurer(); phase = 'su'; faits = 2; s.poser(3); r.poser(1); reponse = trouver(fini.n); prise.classList.add('pris'); $('.ligne').classList.add('change'); suite.classList.remove('attend'); $('h1').textContent = fini.mot === 'max' ? 'Combien de pains, son meilleur jour\u00a0?' : 'Combien de pains, son pire jour\u00a0?'; parler("Étape terminée&nbsp;: tu as changé un mot, et la réponse a changé."); dessiner() }
+const refaire = () => { mesurer(); dessiner() }; addEventListener('resize', refaire); document.fonts.ready.then(refaire)
+</script>
+</body>
+</html>

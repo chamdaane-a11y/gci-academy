@@ -1,0 +1,21 @@
+/* Commun aux trois landings (seconde série, 27 décembre 2026). Polices et focus : ../commun.css */
+:root { --jaune: #f5c531; --noir: #1d1a12; }
+html { scrollbar-gutter: auto; }
+body { padding: 0; }
+a { color: inherit; }
+/* Premier écran : ce que c'est, pour qui, et par où commencer, sans rien demander. */
+.tete { position: absolute; z-index: 20; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 40px 0; }
+.marque { font-size: 21px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; }
+.marque span { display: block; margin-top: 2px; font-size: 17px; font-weight: 450; letter-spacing: 0; }
+.plein, .second { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 6px; font-size: 17px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform 160ms cubic-bezier(.23,1,.32,1); }
+.second { border: 2px solid currentColor; }
+.plein:active, .second:active { transform: scale(.97); }
+/* Calques de comp-bouton-action-material : survol 8 %, appui 12 %. */
+@media (hover: hover) and (pointer: fine) { .plein:hover { box-shadow: inset 0 0 0 99px color-mix(in srgb, var(--fond) 8%, transparent); } .second:hover { background: color-mix(in srgb, currentColor 8%, transparent); } }
+.plein:active { box-shadow: inset 0 0 0 99px color-mix(in srgb, var(--fond) 12%, transparent); } .second:active { background: color-mix(in srgb, currentColor 12%, transparent); }
+.promesse { max-width: 46ch; font-size: clamp(18px, 1.5vw, 24px); line-height: 1.42; text-wrap: pretty; }
+.boutons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.note { margin-top: 14px; max-width: 62ch; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+.code { font-family: "Plex Condensed", sans-serif; font-variant-ligatures: none; }
+.lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 899px) { .tete { padding: 14px 16px 0; gap: 10px; } .marque { font-size: 18px; } .marque span { font-size: 14.5px; line-height: 1.3; } .plein, .second { min-height: 46px; padding: 0 16px; font-size: 16px; } }

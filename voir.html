@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Et en image ? GCI Academy X SCITI</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="demander.css?v=4">
+<style>
+:root { --fond: #16289b; --encre: #fff; --pale: #a9b7ff; }
+main { position: relative; display: flex; flex-direction: column; height: 100svh; min-height: 560px; padding: 76px 40px 18px; overflow: hidden; }
+h1 { font-size: clamp(27px, 3.3vw, 62px); }
+.mur { position: relative; flex: 1; min-height: 0; margin: 18px 0 14px; touch-action: none; }
+.dit { min-height: 1.3em; font-size: clamp(18px, 1.75vw, 32px); line-height: 1.3; font-weight: 600; text-wrap: balance; } .dit span { color: var(--pale); }
+@media (max-width: 1300px) { .dit { min-height: 2.6em; } }
+.ligne { display: flex; align-self: flex-start; margin-left: -.04em; line-height: 1.12; user-select: none; -webkit-user-select: none; }
+.mot { position: relative; font: inherit; color: var(--pale); transition: color 160ms ease; } .mot.lu-ici { color: #fff; }
+.mot em { position: relative; z-index: 0; display: inline-block; font-style: normal; transition: color 160ms ease, transform 160ms cubic-bezier(.23,1,.32,1); } .mot em::before { content: ""; position: absolute; z-index: -1; inset: .15em -.01em .02em; border-radius: .08em; background: #f5c531; opacity: 0; transition: opacity 160ms ease; } .change .mot em, .vide .mot em { color: #1d1a12; } .change .mot em::before, .vide .mot em::before { opacity: 1; } .change .mot:active em { transform: scale(.97); } .vide .mot em { min-width: 1.75em; } .mot:not(button) { cursor: default; }
+.rail { height: 74px; } canvas { z-index: 1; }
+#pain { position: absolute; z-index: 3; left: 0; top: 0; width: 104px; height: 74px; border-radius: 40px; touch-action: none; cursor: grab; } #pain:active { cursor: grabbing; } #pain.pris { pointer-events: none; outline: 0; }
+.dessin { position: absolute; inset: 0; } .dessin svg { display: block; width: 100%; height: 100%; overflow: visible; } svg text { font-family: "Roboto Flex", sans-serif !important; font-weight: 500; } svg [id^="barre"] { transition: opacity 200ms ease; } .eclaire svg [id^="barre"]:not(.oui) { opacity: .4; }
+.suite { position: absolute; z-index: 4; bottom: 31px; background: #fff; color: #16289b; } .suite.attend { visibility: hidden; }
+.paire { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; } .paire button { position: relative; min-width: 0; min-height: 0; border-radius: 6px; background: rgb(255 255 255 / .08); transition: background-color 160ms ease; } .paire svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (hover: hover) and (pointer: fine) { .mot:hover { color: #fff; } .paire button:not([aria-disabled]):hover { background: rgb(255 255 255 / .16); } } .paire button:not([aria-disabled]):active { background: rgb(255 255 255 / .24); }
+.paire .non { opacity: .4; } .paire .bon { box-shadow: 0 0 0 3px #fff; }
+.arrive :is(.dit, .mot:last-child) { opacity: 0; }
+@media (max-width: 899px) { main { padding: 58px 16px 10px; } h1 { min-height: 2.08em; } .mur { margin: 12px 0 10px; } .dit { min-height: 3.9em; } .rail { height: 62px; } #pain { height: 62px; width: 84px; } .mot { padding: 8px 0 4px; } .suite { left: 16px; right: 16px; bottom: 18px; } a.suite { right: 112px; } .paire { grid-template: 1fr 1fr / 1fr; gap: 10px; } }
+</style>
+<script>try { if (sessionStorage.getItem('image') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('arrive') } catch {}</script>
+</head>
+<body>
+<header class="tete"><p class="marque"><a href="./">GCI Academy X SCITI<small>Projet personnel, non officiel</small></a></p><p id="python"></p></header>
+<main>
+  <h1 tabindex="-1">Quand Jessie vend-elle le plus&nbsp;?</h1>
+  <div class="mur"><div class="dessin"></div></div>
+  <p class="dit" aria-live="polite">Un mot nouveau&nbsp;: plot. Tire le pain jusqu'au bout.</p>
+  <div class="ligne code"><button class="mot">jours</button><button class="mot">["pains"]</button><button class="mot">.<em>plot</em>()</button></div>
+  <div class="rail"></div>
+  <div id="pain" role="slider" tabindex="0" aria-label="Lire la ligne, mot après mot" aria-valuemin="0" aria-valuemax="3" aria-valuenow="2"></div>
+  <button class="plein suite attend">À toi de choisir</button>
+  <a class="plein suite attend" href="mefier.html?v=13">Et si c'était faux&nbsp;?</a>
+  <canvas aria-hidden="true"></canvas>
+</main>
+<script src="commun.js"></script><script src="landing.js"></script><script src="app/erreurs.js"></script><script src="demander.js?v=7"></script>
+<script>
+Python.moteur = 'voir.worker.js?v=3'; Python.poids = 73696432; Python.avant = 'jours = pd.read_csv("jours.csv", index_col="date", parse_dates=["date"])\n'
+const BLANC = '#fff', PALE = '#a9b7ff', BLEU = '#16289b', cadre = $('main'), mur = $('.mur'), feuille = $('.dessin'), mots = $$('.mot'), em = $('.mot em'), prise = $('#pain'), dit = $('.dit'), titre = $('h1'), suite = $('button.suite'), apres = $('a.suite')
+// Une question, un dessin. Les réponses ont été calculées sur les mille jours avant d'être écrites (directions.md).
+const DIRE = {
+  plot: { question: 'Quand Jessie vend-elle le plus\u00a0?', sens: 'plot relie les jours, dans l\'ordre.', reponse: 'Autour d\'octobre, chaque année.', ensuite: 'plot relie les jours, dans l\'ordre. Touche plot, il devient hist.' },
+  hist: { question: 'Un jour ordinaire, combien de pains\u00a0?', sens: 'hist range les jours par nombre de pains, et les compte.', reponse: 'Entre 79 et 101, plus de quatre jours sur dix.', ensuite: 'hist range les jours par nombre de pains, et les compte.' },
+}
+let x, M, G, bornes = [], petit, tourne = false, avant = 0, phase = 'lire', D = null, dep = null, tire = null, jour = 0, vus = new Set(), numero = 0
+const s = ressort(240, 21, 2), r = ressort(70, 17), va = ressort(240, 21), pose = { x: ressort(240, 21), y: ressort(240, 21), w: ressort(240, 21) }   // comp-carte-designbookmark ; r, l'envol des nombres : réglé à l'œil
+function mesurer() {
+  petit = innerWidth < 900; const o = cadre.getBoundingClientRect(), l = $('.ligne'), dispo = innerWidth - (petit ? 32 : 80)
+  l.style.fontSize = '100px'; l.style.fontSize = Math.min(100 * dispo / l.getBoundingClientRect().width, cadre.clientHeight * .185) + 'px'
+  x = toile($('canvas'), cadre.clientWidth, cadre.clientHeight); const m = mur.getBoundingClientRect(), q = $('.rail').getBoundingClientRect()
+  M = { g: m.left, y: m.top - o.top, l: m.width, h: m.height, rail: q.top - o.top + q.height / 2, bp: petit ? 46 : 66 }
+  const cols = petit ? 20 : Math.round(Math.sqrt(1000 * M.l / M.h / 1.75)), rangs = Math.ceil(1000 / cols)
+  G = { ...G, cols, lc: M.l / cols, hc: M.h / rangs, corps: Math.min(M.h / rangs * 1.02, M.l / cols / 2.02) }
+  const b = mots.map((k) => k.getBoundingClientRect()), pw = petit ? 26 : 38; bornes = [b[0].left + pw * .87, b[0].right, b[1].right, Math.min(b[2].right, innerWidth - pw * .8)]
+}
+const place = (w, h, haut) => ({ w: Math.round(w), h: Math.round(h), corps: petit ? 13 : w > 1500 ? 19 : 15, g: petit ? 34 : 48, d: petit ? 12 : 16, b: petit ? 26 : 32, t: haut, pale: PALE, fond: BLEU, court: w < 760, trait: petit ? 1.1 : 1.6 })
+const grand = () => place(M.l, M.h, petit ? 62 : 74)
+const xDe = (v) => { v = borne(v, 0, 3); const k = Math.min(2, Math.floor(v)); return entre(bornes[k], bornes[k + 1], v - k) }
+const sDe = (a) => { if (a <= bornes[0]) return 0; for (let k = 0; k < 3; k++) if (a < bornes[k + 1]) return k + (a - bornes[k]) / (bornes[k + 1] - bornes[k]); return 3 }
+// Où va chaque jour : son point sur la courbe, ou une case dans sa barre. Les deux viennent des axes de Python.
+function ranger(d) {
+  if (d.genre === 'plot') return d.pts.map(([a, b]) => [a, b, petit ? 1.6 : 2.4])
+  const tas = d.barres.map(() => []); JOURS.forEach((j, i) => { let k = d.barres.length - 1; while (k && j.pains < d.barres[k].de - 1e-9) k--; tas[k].push(i) }); const P = []
+  tas.forEach((l, k) => { const b = d.barres[k], h = b.bas - b.y, w = b.l - 4, c = Math.max(1, Math.ceil(Math.sqrt(l.length * w / Math.max(h, 2)))), n = Math.ceil(l.length / c), q = Math.min(w / c, h / n); l.forEach((i, m) => { P[i] = [b.x + 2 + (m % c + .5) * w / c, b.bas - (Math.floor(m / c) + .5) * h / n, Math.max(1, q * .38)] }) }); return P
+}
+const curseur = () => D.genre === 'plot' ? D.pts[jour] : (() => { const b = D.barres[jour]; return [b.x + b.l / 2, b.y] })()
+const legende = () => { if (D.genre === 'plot') return [enDate(JOURS[jour]), `${JOURS[jour].pains} pains`]; const b = D.barres[jour]; return [`De ${Math.ceil(b.de - 1e-9)} à ${jour === D.barres.length - 1 ? Math.round(b.a) : Math.ceil(b.a - 1e-9) - 1} pains`, `${b.n} jours`] }
+function dessiner() {
+  const c = borne(s.valeur - 2), t = r.valeur, e = borne(va.valeur); x.clearRect(0, 0, cadre.clientWidth, cadre.clientHeight); x.textBaseline = 'middle'; x.textAlign = 'center'
+  if (phase !== 'choix' && phase !== 'fin') {
+    x.save(); x.translate(M.g, M.y)
+    // Les périodes qui répondent, derrière la courbe.
+    if (D?.genre === 'plot' && phase === 'su') { x.fillStyle = BLANC; x.globalAlpha = .13 * borne((t - .85) * 7); for (const an of [2024, 2025, 2026]) { const i = JOURS.findIndex((j) => j.date === `${an}-09-01`), f = JOURS.findIndex((j) => j.date === `${an}-11-30`); x.fillRect(D.pts[i][0], G.h0, D.pts[f][0] - D.pts[i][0], M.h - G.b0 - G.h0) } }
+    const part = phase === 'su' ? borne((t - .8) * 6) : 0, trace = phase === 'su' ? part : D ? 1 - c : 0; feuille.style.opacity = trace
+    for (let i = 0; i < 1000; i++) {
+      const x0 = (i % G.cols + .5) * G.lc, y0 = (Math.floor(i / G.cols) + .5) * G.hc; let px, py, p, n = 0
+      if (phase === 'su') { const k = doux(t * 1.45 - .45 * (i / 1000)), a = dep ? dep[i] : [x0, y0, 2.4], b = G.P[i]; px = entre(a[0], b[0], k); py = entre(a[1], b[1], k) - Math.sin(k * Math.PI) * (dep ? 0 : 18); p = entre(a[2], b[2], k) }
+      else if (D) { [px, py, p] = G.P[i] } else { px = x0; py = y0; p = 2.4; n = 1 - c }
+      if (n > 0) { x.globalAlpha = n * e; x.fillStyle = BLANC; x.font = `700 ${G.corps.toFixed(1)}px "Roboto Flex"`; x.fillText(JOURS[i].pains, px, py) }
+      const al = (1 - n) * (1 - (D && phase !== 'su' ? 1 - c : 0)) * (1 - part); if (al > .01) { x.globalAlpha = al * .9; x.fillStyle = BLANC; x.beginPath(); x.arc(px, py, p, 0, 7); x.fill() }
+    }
+    // Le pain lit le dessin : un trait descend jusqu'au jour, ou jusqu'à la barre.
+    if (phase === 'su') {
+      const al = borne((t - .85) * 7), [a, b] = curseur(), yp = pose.y.valeur - M.y, xp = pose.x.valeur - M.g; x.globalAlpha = al; x.strokeStyle = '#f5c531'; x.lineWidth = petit ? 2 : 3; x.beginPath(); x.moveTo(xp, yp); x.lineTo(xp, b); x.stroke(); if (D.genre === 'plot') { x.fillStyle = '#f5c531'; x.beginPath(); x.arc(xp, b, petit ? 4 : 6, 0, 7); x.fill() }
+      const [un, deux] = legende(), f = petit ? 14.5 : M.l > 1500 ? 26 : 20, dx = petit ? 48 : 66; x.fillStyle = BLANC; x.font = `600 ${f}px "Roboto Flex"`; const large = Math.max(x.measureText(un).width, x.measureText(deux).width), droite = xp + dx + large < M.l, sens = droite ? 1 : -1; x.textAlign = droite ? 'left' : 'right'
+      x.fillText(un, xp + sens * dx, yp - f * .6); x.font = `800 ${f}px "Roboto Flex"`; x.fillText(deux, xp + sens * dx, yp + f * .62)
+      x.strokeStyle = BLANC; x.lineWidth = petit ? 2.5 : 3; x.lineCap = x.lineJoin = 'round'; for (const q of [-1, 1]) { const u = xp + q * (M.bp * .5 + (petit ? 5 : 8)), k = petit ? 4 : 5; x.beginPath(); x.moveTo(u, yp - k); x.lineTo(u + q * k * .8, yp); x.lineTo(u, yp + k); x.stroke() }
+    }
+    x.restore(); x.globalAlpha = 1
+  } else feuille.style.opacity = 0
+  mots[2].style.opacity = dit.style.opacity = e < 1 ? borne(e * 2 - 1) : ''
+  pain(x, pose.x.valeur, pose.y.valeur, pose.w.valeur, BLEU)
+  const [a, b] = [pose.x.valeur, pose.y.valeur]; prise.style.transform = `translate(${a - prise.offsetWidth / 2}px, ${b - prise.offsetHeight / 2}px)`; mots.forEach((k, i) => k.classList.toggle('lu-ici', s.valeur > i + .02))
+}
+// Le pain est sous la ligne quand on la lit, sur le dessin quand on lit le dessin.
+function viser(net) {
+  if (phase === 'su') { pose.x.cible = M.g + curseur()[0]; pose.y.cible = M.y + (petit ? 17 : 23); pose.w.cible = petit ? 40 : 54 } else { pose.x.cible = phase === 'choix' || phase === 'fin' ? (bornes[2] + bornes[3]) / 2 : xDe(s.valeur); pose.y.cible = M.rail; pose.w.cible = M.bp }
+  if (net) Object.values(pose).forEach((q) => q.poser(q.cible))
+}
+const tous = [s, r, va, pose.x, pose.y, pose.w]
+function image(t) {
+  const dt = avant ? (t - avant) / 1000 : 1 / 60; avant = t; if (calme.matches) [s, r, va].forEach((q) => q.poser(q.cible)); else [s, r, va].forEach((q) => q.pas(dt))
+  viser(calme.matches || (tire && Math.abs(pose.x.valeur - pose.x.cible) < 90)); if (!calme.matches) Object.values(pose).forEach((q) => q.pas(dt)); lire(); dessiner()
+  if (tous.some((q) => !q.repos)) requestAnimationFrame(image); else { tourne = false; avant = 0 }
+}
+const lancer = () => { if (!tourne) { tourne = true; requestAnimationFrame(image) } }
+// La question reste en titre ; la réponse vient dessous, en blanc, puis l'explication, en pâle.
+const repondre = (r, h) => parler(`${r} <span>${h}</span>`)
+const parler = (h) => { if (dit.dataset.h !== h) { dit.dataset.h = h; dit.innerHTML = h } }
+function lire() {
+  if (phase !== 'lire') return; const v = s.valeur
+  if (Math.abs(v - 2) > .02) parler(v <= 1.001 ? MOTS.jours : v <= 2 ? MOTS['["pains"]'] : DIRE[em.textContent].sens)
+  if (s.cible >= 2.97 && v >= 2.94) envoyer()
+}
+function poserDessin(d) { D = d; feuille.innerHTML = d.svg; G.P = ranger(d); const c = grand(); G.h0 = c.t; G.b0 = c.b; if (d.genre === 'hist') { feuille.classList.add('eclaire'); [4, 5].forEach((k) => feuille.querySelector('#barre' + k)?.classList.add('oui')) } else feuille.classList.remove('eclaire') }
+async function envoyer() {
+  phase = 'attend'; tire = null; s.cible = 3; prise.classList.add('pris'); const mot = em.textContent, n = ++numero, attente = () => { if (phase === 'attend' && Python.etat !== 'pret') parler(`${DIRE[mot].sens} ${Python.dit}${Python.etat === 'charge' ? ' Ta ligne partira toute seule.' : ''}`) }
+  Python.suivis.push(attente); attente(); const c = grand(), q = await Python.demander(`jours["pains"].${mot}()`, c); Python.suivis.splice(Python.suivis.indexOf(attente), 1); if (n !== numero) return
+  if (!q.ok) { prise.classList.remove('pris'); s.cible = 2; phase = 'panne'; parler(q.dit); lancer(); return }
+  dep = D ? G.P : null; poserDessin(q.dessin); phase = 'su'; vus.add(mot); jour = mot === 'plot' ? 928 : 5; r.poser(0); r.cible = 1; $('.ligne').classList.add('change')
+  repondre(DIRE[mot].reponse, vus.size === 1 || mot === 'hist' ? DIRE[mot].ensuite : DIRE.plot.sens); suite.classList.toggle('attend', vus.size < 2); prise.classList.remove('pris'); decrirePrise(); lancer()
+  if (c.w !== grand().w || c.h !== grand().h) retailler()
+}
+function decrirePrise() {
+  const u = phase === 'su'; prise.setAttribute('aria-label', u ? 'Lire le dessin' : 'Lire la ligne, mot après mot'); prise.setAttribute('aria-valuemax', u ? (D.genre === 'plot' ? 999 : D.barres.length - 1) : 3); prise.setAttribute('aria-valuenow', u ? jour : Math.round(s.valeur)); if (u) prise.setAttribute('aria-valuetext', legende().join(', ')); else prise.removeAttribute('aria-valuetext')
+}
+function aller(v) { if (phase === 'panne') phase = 'lire'; if (phase !== 'lire') return; s.cible = v; lancer() }
+function changer() {
+  em.textContent = em.textContent === 'plot' ? 'hist' : 'plot'; $('.ligne').classList.remove('change'); suite.classList.add('attend'); mesurer(); phase = 'lire'; s.poser(2); r.poser(1); titre.textContent = DIRE[em.textContent].question
+  parler(em.textContent === 'hist' && vus.size < 2 ? 'La courbe ne le dit pas. Tire le pain jusqu\'au bout.' : 'Tire le pain jusqu\'au bout.'); decrirePrise(); lancer()
+}
+mots.forEach((k, i) => k.addEventListener('click', () => { if (i === 2 && phase === 'su') changer(); else aller(i + 1) }))
+// Un seul geste : le pain se tire sous la ligne, puis sur le dessin.
+const auJour = (a) => { a -= M.g; if (D.genre === 'plot') { const p = D.pts, k = Math.round((a - p[0][0]) / (p[999][0] - p[0][0]) * 999); return borne(k, 0, 999) } let m = 0; D.barres.forEach((b, i) => { if (a > b.x) m = i }); return m }
+const suivre2 = (a) => { const k = auJour(a); if (k !== jour) { jour = k; decrirePrise() } lancer() }
+prise.addEventListener('pointerdown', (e) => { if (tire || e.button || ['attend', 'choix', 'fin'].includes(phase)) return; arriver(); if (phase === 'panne') phase = 'lire'; tire = { id: e.pointerId, d: e.clientX - pose.x.valeur }; prise.setPointerCapture(e.pointerId) })
+mur.addEventListener('pointerdown', (e) => { if (phase !== 'su' || tire || e.button) return; tire = { id: e.pointerId, d: 0 }; mur.setPointerCapture(e.pointerId); suivre2(e.clientX) })
+addEventListener('pointermove', (e) => { if (tire?.id !== e.pointerId) return; if (phase === 'su') suivre2(e.clientX - tire.d); else if (phase === 'lire') { s.poser(sDe(e.clientX - tire.d)); lancer() } })
+const lacher = (e) => { if (tire?.id !== e.pointerId) return; tire = null; if (phase === 'lire') { s.cible = s.valeur < 2 ? Math.round(s.valeur) : s.valeur > 2.35 ? 3 : 2; lancer() } }; addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher)
+prise.addEventListener('keydown', (e) => {
+  const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 30, PageDown: -30 }[e.key]; if (!d) return; e.preventDefault()
+  if (phase === 'su') { jour = borne(jour + (D.genre === 'plot' ? d : Math.sign(d)), 0, D.genre === 'plot' ? 999 : D.barres.length - 1); decrirePrise(); lancer() } else aller(borne(Math.round(s.cible) + Math.sign(d), 0, 3))
+})
+// À toi : une question, les deux dessins, et le mot manque dans la ligne.
+let paire = null, courbe = null
+// Les mois d'avril et leurs voisins, éclairés sur la courbe qui répond.
+function eclairer() {
+  const v = paire.lastElementChild.querySelector('svg'); if (!v || !courbe) return; const [d, c] = courbe, jourDu = (t) => JOURS.findIndex((j) => j.date === t)
+  for (const [a, b] of [['2024-04-01', '2024-05-31'], ['2025-03-01', '2025-05-31'], ['2026-03-01', '2026-05-31']]) { const q = document.createElementNS('http://www.w3.org/2000/svg', 'rect'), x0 = d.pts[jourDu(a)][0]; for (const [n, w] of Object.entries({ x: x0, y: c.t, width: d.pts[jourDu(b)][0] - x0, height: c.h - c.t - c.b, fill: '#fff', opacity: .2 })) q.setAttribute(n, w); v.prepend(q) }
+}
+async function deuxDessins() {
+  const b = [...paire.children], n = ++numero; for (const k of b) { const c = place(k.clientWidth, k.clientHeight, petit ? 30 : 44), q = await Python.demander(`jours["pains"].${k.dataset.mot}()`, c); if (n !== numero) return; if (q.ok && k.dataset.mot === 'plot') courbe = [q.dessin, c]; if (q.ok) k.innerHTML = q.dessin.svg.replace(/id="/g, `id="${k.dataset.mot}-`).replace(/#(?=[a-zA-Z])(?![0-9a-f]{6}\b)/g, `#${k.dataset.mot}-`); else { parler(q.dit); return } }
+  if (phase === 'fin') eclairer()
+}
+async function choisir() {
+  phase = 'choix'; suite.classList.add('attend'); $('.ligne').classList.remove('change'); em.textContent = '\u00a0'; $('.ligne').classList.add('vide'); mesurer(); s.poser(3); prise.classList.add('pris'); prise.tabIndex = -1; mots.forEach((k) => { k.tabIndex = -1 })
+  titre.textContent = 'Autour de quel mois cuire moins de pains\u00a0?'; parler('Touche le dessin qui répond.'); titre.focus({ preventScroll: true })
+  paire = document.createElement('div'); paire.className = 'paire'; paire.innerHTML = '<button data-mot="hist" aria-label="Le dessin de hist : les jours rangés par nombre de pains"></button><button data-mot="plot" aria-label="Le dessin de plot : les jours dans l\'ordre"></button>'; mur.append(paire); lancer(); await deuxDessins()
+}
+suite.addEventListener('click', choisir)
+mur.addEventListener('click', (e) => {
+  const k = e.target.closest('.paire button'); if (!k || phase !== 'choix' || k.getAttribute('aria-disabled')) return
+  if (k.dataset.mot === 'hist') { k.classList.add('non'); k.setAttribute('aria-disabled', 'true'); parler('Ici, on lit combien de pains, mais plus quel jour. Regarde l\'autre dessin.'); return }
+  finir(); pose.y.vitesse = -700
+})
+function finir() {
+  const k = paire.lastElementChild; phase = 'fin'; k.classList.add('bon'); [...paire.children].forEach((q) => q.setAttribute('aria-disabled', 'true')); em.textContent = 'plot'; mesurer(); lancer()
+  repondre('Autour d\'avril, chaque année.', 'Étape terminée&nbsp;: tu as choisi le dessin qui répond.'); apres.classList.remove('attend'); eclairer(); history.replaceState({ fini: true }, '')
+}
+// Vers « Se méfier » : le pain part de là où il est. Au retour, cet écran retrouve sa fin.
+apres.addEventListener('click', () => { try { sessionStorage.setItem('doute', JSON.stringify({ x: pose.x.valeur, y: pose.y.valeur, w: pose.w.valeur })) } catch {} })
+// L'arrivée depuis « Demander » : le pain part de la grande réponse, les mille nombres reviennent.
+let venu = null; try { venu = JSON.parse(sessionStorage.getItem('image')); sessionStorage.removeItem('image') } catch {}
+function arriver() { if (va.cible === 1 && !va.repos) { va.poser(1); viser(true) } }
+// Après une panne, Python revient : on redemande les dessins qui manquent, et la consigne redevient vraie.
+Python.suivis.push(() => {
+  if (phase === 'panne' && Python.etat !== 'panne') parler('Tire le pain jusqu\'au bout.')
+  if (paire && Python.etat === 'pret' && [...paire.children].some((k) => !k.firstChild)) { if (phase === 'choix') parler('Touche le dessin qui répond.'); else finir(); deuxDessins() }
+})
+annoncer($('#python')); mesurer(); viser(true); if (venu && !calme.matches) { va.poser(0); va.cible = 1; pose.x.poser(venu.x); pose.y.poser(venu.y); pose.w.poser(venu.w) } else { va.cible = 1; va.poser(1) }
+dessiner(); document.documentElement.classList.remove('arrive'); lancer(); Python.demarrer()
+if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward' && history.state?.fini) { choisir(); finir(); viser(true) }
+// La taille change : Python redessine à la bonne taille.
+let bientot = 0
+async function retailler() { if (paire) return deuxDessins(); if (!D || phase === 'attend') return; const n = ++numero, q = await Python.demander(`jours["pains"].${D.genre}()`, grand()); if (n !== numero || !q.ok) return; poserDessin(q.dessin); viser(true); dessiner() }
+let taille = [innerWidth, innerHeight]
+addEventListener('resize', () => { if (taille[0] === innerWidth && taille[1] === innerHeight) return; taille = [innerWidth, innerHeight]; mesurer(); viser(true); dessiner(); clearTimeout(bientot); bientot = setTimeout(retailler, 200) })
+document.fonts.ready.then(() => { mesurer(); dessiner() })
+</script>
+</body>
+</html>

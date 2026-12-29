@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une question sans aide, GCI Academy X SCITI</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="demander.css?v=4">
+<style>
+:root { --fond: #16289b; --encre: #fff; --pale: #a9b7ff; }
+main { position: relative; display: flex; flex-direction: column; height: 100svh; min-height: 560px; padding: 76px 40px 18px; overflow: hidden; }
+h1 { font-size: clamp(27px, 3.3vw, 62px); }
+.mur { flex: 1; min-height: 0; margin: 18px 0 14px; }
+.dit { min-height: 1.3em; font-size: clamp(18px, 1.75vw, 32px); line-height: 1.3; font-weight: 600; text-wrap: balance; } .dit span { color: var(--pale); }
+.ligne { display: flex; align-self: flex-start; margin-left: -.04em; line-height: 1.12; user-select: none; -webkit-user-select: none; }
+.mot { position: relative; font: inherit; color: var(--pale); transition: color 160ms ease; } .mot.lu-ici { color: #fff; }
+.mot em { position: relative; z-index: 0; display: inline-block; font-style: normal; transition: color 160ms ease, transform 160ms cubic-bezier(.23,1,.32,1); } .mot em::before { content: ""; position: absolute; z-index: -1; inset: .15em -.01em .02em; border-radius: .08em; background: #f5c531; opacity: 0; transition: opacity 160ms ease; } .change .mot em { color: #1d1a12; } .change .mot em::before { opacity: 1; } .change .mot:active em { transform: scale(.97); }
+.rail { height: 74px; } canvas { z-index: 1; }
+#pain { position: absolute; z-index: 3; left: 0; top: 0; width: 104px; height: 74px; border-radius: 40px; touch-action: none; cursor: grab; } #pain:active { cursor: grabbing; } #pain.pris { pointer-events: none; outline: 0; }
+.actions { position: absolute; z-index: 4; left: 40px; bottom: 31px; display: flex; gap: 12px; } .actions .plein, .pied .plein { background: #fff; color: #16289b; } [hidden] { display: none !important; }
+@media (hover: hover) and (pointer: fine) { .mot:hover { color: #fff; } }
+.arrive :is(.dit, .ligne) { opacity: 0; }
+/* Second moment : le tableau de la personne, dans la forme du tableau de Jessie. */
+table, .pied { display: none; } .bilan table { display: flex; } .bilan .pied { display: flex; } .bilan :is(.mur, .ligne, .rail, .actions, #pain) { display: none; }
+body:has(.bilan) { overflow: hidden auto; }
+table { flex: 1; flex-direction: column; margin: 18px 0 14px; min-height: 0; } tbody { flex: 1; display: grid; grid-template-rows: repeat(5, 1fr); min-height: 0; }
+tr { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) clamp(130px, 13vw, 250px) clamp(76px, 7vw, 130px); align-items: center; gap: 0 20px; }
+thead th { font-size: 16px; line-height: 1.5; font-weight: 500; color: var(--pale); text-align: left; } thead th:last-child, td:last-child { grid-column: 3; text-align: right; }
+tbody tr::before { content: ""; position: absolute; z-index: -1; inset: 2px -14px; border-radius: 6px; background: #fff; opacity: 0; transition: opacity 160ms ease; }
+tbody th { text-align: left; font-weight: 450; } tbody button { font-size: clamp(18px, 1.6vw, 30px); line-height: 1.2; font-weight: 450; text-align: left; color: var(--pale); } tbody button::after { content: ""; position: absolute; inset: 2px -14px; border-radius: 6px; }
+tbody button:focus-visible { outline: 0; } tbody button:focus-visible::after { outline: 3px solid #fff; outline-offset: -1px; }
+td { line-height: 1; } td.code { font-size: clamp(22px, 2.15vw, 40px); } td.yeux { font-size: clamp(18px, 1.6vw, 30px); color: var(--pale); } td:last-child { font-size: clamp(22px, 2.5vw, 44px); font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) { tbody tr:not(.neuve):hover::before { opacity: .14; } } tbody tr:not(.neuve):active::before { opacity: .24; }
+.neuve::before { opacity: 1; } .neuve :is(button, td) { color: #16289b; } .neuve button:focus-visible::after { outline-color: #f5c531; } .vole .neuve td:last-child { opacity: 0; }
+.pied { align-items: center; gap: 12px; margin-top: 12px; } .pied .note { margin: 0 0 0 16px; color: var(--pale); }
+@media (max-width: 899px) {
+  main { padding: 58px 16px 10px; } h1 { min-height: 2.08em; } .mur { margin: 12px 0 10px; } .dit { min-height: 3.9em; } .rail { height: 62px; } #pain { height: 62px; width: 84px; } .mot { padding: 8px 0 4px; } .actions { left: 16px; right: 16px; bottom: 18px; } .actions > * { flex: 1; }
+  main.bilan { height: auto; min-height: max(100svh, 600px); } .bilan h1 { min-height: 0; } .bilan .dit { min-height: 2.6em; } table { margin: 10px 0 8px; } thead { display: none; } tr { grid-template-columns: 1fr auto; gap: 1px 12px; align-content: center; min-height: 54px; } tbody tr::before, tbody button::after { inset: 1px -8px; } tbody th { grid-column: 1 / -1; } tbody button { font-size: 15px; } td.code { font-size: 21px; } td.yeux { font-size: 17px; } td:last-child { grid-column: 2; font-size: 22px; }
+  .pied { flex-wrap: wrap; margin-top: 6px; gap: 8px; } .pied > :is(a, button) { flex: 1 1 100%; } .pied .note { margin: 0; font-size: 14px; line-height: 1.35; }
+}
+</style>
+<script>try { if (sessionStorage.getItem('neuf') && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('arrive') } catch {}</script>
+</head>
+<body>
+<header class="tete"><p class="marque"><a href="./">GCI Academy X SCITI<small>Projet personnel, non officiel</small></a></p><p id="python"></p></header>
+<main>
+  <h1 tabindex="-1">Quelle a été la plus forte chaleur&nbsp;?</h1>
+  <div class="mur"></div>
+  <table><thead><tr><th scope="col">ta question</th><th scope="col">ta ligne</th><th scope="col">la réponse</th></tr></thead><tbody></tbody></table>
+  <p class="dit" aria-live="polite">Jessie la note aussi, chaque jour. <span>Change les mots jaunes, puis tire le pain.</span></p>
+  <div class="ligne code change"><button class="mot">jours</button><button class="mot">["<em>pains</em>"]</button><button class="mot">.<em>mean</em>()</button></div>
+  <div class="rail"></div>
+  <div id="pain" role="slider" tabindex="0" aria-label="Lire la ligne, mot après mot" aria-valuemin="0" aria-valuemax="3" aria-valuenow="2"></div>
+  <div class="actions"><button class="plein" id="montre" hidden>Montre-moi</button><button class="plein" id="voir" hidden>Voir ce que je sais faire</button></div>
+  <div class="pied"><a class="plein" id="module" href="nettoyer.html?v=7">Module suivant</a><button class="second" id="emporter">Emporter mon travail</button><p class="note">Ensuite, «&nbsp;Nettoyer les données&nbsp;»&nbsp;: d'autres fautes comme celle de Jessie. Ton travail est un notebook&nbsp;: il s'ouvre dans Google Colab ou Jupyter.</p></div>
+  <canvas aria-hidden="true"></canvas>
+</main>
+<script src="commun.js"></script><script src="landing.js"></script><script src="app/erreurs.js"></script><script src="demander.js?v=7"></script>
+<script>
+const BLANC = '#fff', PALE = '#a9b7ff', BLEU = '#16289b', cadre = $('main'), mur = $('.mur'), mots = $$('.mot'), [emCol, emMot] = $$('.mot em'), prise = $('#pain'), dit = $('.dit'), titre = $('h1'), montre = $('#montre'), voir = $('#voir')
+const UNITE = { pains: 'pains', chaleur: 'degrés' }, SENS = { min: 'au plus bas', max: 'au plus haut', mean: 'en moyenne' }, SUITE = { mean: 'min', min: 'max', max: 'mean' }
+const DIRE = { jours: MOTS.jours, pains: 'La colonne des pains.', chaleur: 'La colonne de la chaleur, en degrés.', min: 'min donne le plus petit nombre.', max: 'max donne le plus grand nombre.', mean: 'mean additionne tout, puis partage entre les jours.', plot: 'plot relie les jours, dans l\'ordre.' }
+// Une ligne qui répond à autre chose n'est pas « fausse » : on dit à quoi elle répond.
+const AUTRE = {
+  'pains.mean': (t) => `${t}&nbsp;: la moyenne des pains. <span>La question parle de chaleur&nbsp;: change un mot jaune.</span>`, 'pains.min': (t) => `${t}&nbsp;: ce sont des pains, pas des degrés. <span>La question parle de chaleur&nbsp;: change un mot jaune.</span>`, 'pains.max': (t) => `${t}&nbsp;: ce sont des pains, pas des degrés. <span>La question parle de chaleur&nbsp;: change un mot jaune.</span>`,
+  'chaleur.mean': (t) => `${t}&nbsp;: la chaleur moyenne. <span>On cherche la plus forte&nbsp;: change un mot jaune.</span>`, 'chaleur.min': (t) => `${t}&nbsp;: la plus faible chaleur. <span>On cherche la plus forte&nbsp;: change un mot jaune.</span>`,
+}
+// phase : lire, attend, panne, autre (une réponse à une autre question), montre, su (la bonne), bilan.
+let x, M, G, bornes = [], petit, tourne = false, avant = 0, phase = 'lire', tire = null, numero = 0, essais = 0, aide = false, reponse = '', source = -1, ancienneCol = 'pains', depart = null
+const RANG = {}; for (const c of ['pains', 'chaleur']) { RANG[c] = []; JOURS.map((_, i) => i).sort((a, b) => JOURS[a][c] - JOURS[b][c]).forEach((i, r) => { RANG[c][i] = r }) }
+const s = ressort(240, 21, 2), r = ressort(240, 21), va = ressort(240, 21), z = ressort(240, 21), mue = ressort(70, 17, 1), pose = { x: ressort(240, 21), y: ressort(240, 21), w: ressort(240, 21) }   // comp-carte-designbookmark ; mue, la colonne qui change : réglé à l'œil dans « Voir »
+const surNombre = () => phase === 'autre' || phase === 'su'
+function mesurer() {
+  petit = innerWidth < 900; const o = cadre.getBoundingClientRect(); x = toile($('canvas'), cadre.clientWidth, cadre.clientHeight)
+  if (phase === 'bilan') { const n = $('.neuve'), c = n.getBoundingClientRect(), t = n.lastElementChild.getBoundingClientRect(), q = document.createRange(); q.selectNodeContents(n.lastElementChild); const b = q.getBoundingClientRect(), w = petit ? 34 : Math.min(62, c.height * .92); G = { nx: b.left + b.width / 2 - o.left, ny: b.top - o.top + b.height / 2, corps: parseFloat(getComputedStyle(n.lastElementChild).fontSize), px: petit ? c.right - o.left - 17 : c.right - o.left - w / 2 - 4, py: petit ? c.top - o.top + 18 : c.top - o.top + c.height / 2, pw: w }; return }
+  // La ligne garde la taille de sa plus longue forme : elle ne saute pas quand un mot change.
+  const l = $('.ligne'), dispo = innerWidth - (petit ? 32 : 80), a = emCol.textContent, b0 = emMot.textContent; l.style.fontSize = '100px'; emCol.textContent = 'chaleur'; emMot.textContent = 'mean'; const large = l.getBoundingClientRect().width; emCol.textContent = a; emMot.textContent = b0; l.style.fontSize = Math.min(100 * dispo / large, cadre.clientHeight * .185) + 'px'
+  const m = mur.getBoundingClientRect(), q = $('.rail').getBoundingClientRect(); M = { g: m.left, y: m.top - o.top, l: m.width, h: m.height, rail: q.top - o.top + q.height / 2, bp: petit ? 46 : 66 }
+  const cols = petit ? 20 : Math.round(Math.sqrt(1000 * M.l / M.h / 1.75)), rangs = Math.ceil(1000 / cols), gros = petit ? Math.min(M.h * .5, M.l / 3.45) : Math.min(M.h * .86, M.l * .24)
+  G = { cols, lc: M.l / cols, hc: M.h / rangs, corps: Math.min(M.h / rangs * 1.02, M.l / cols / 2.02), gros, yc: M.h * (petit ? .4 : .5) }
+  const b = mots.map((k) => k.getBoundingClientRect()), pw = petit ? 26 : 38; bornes = [b[0].left + pw * .87, b[0].right, b[1].right, Math.min(b[2].right, innerWidth - pw * .8)]
+}
+const xDe = (v) => { v = borne(v, 0, 3); const k = Math.min(2, Math.floor(v)); return entre(bornes[k], bornes[k + 1], v - k) }
+const sDe = (a) => { if (a <= bornes[0]) return 0; for (let k = 0; k < 3; k++) if (a < bornes[k + 1]) return k + (a - bornes[k]) / (bornes[k + 1] - bornes[k]); return 3 }
+function nombreA(t, xc, y, corps, coul) { x.font = `800 ${corps.toFixed(1)}px "Roboto Flex"`; x.textAlign = 'center'; x.fillStyle = coul; x.letterSpacing = '-.03em'; x.fillText(t, xc, y); const l = x.measureText(t).width; x.letterSpacing = '0px'; return l }
+function dessiner() {
+  x.clearRect(0, 0, cadre.clientWidth, cadre.clientHeight); x.textBaseline = 'middle'; x.globalAlpha = 1
+  if (phase === 'bilan') {
+    const t = borne(z.valeur), vole = depart && z.valeur < .995; cadre.classList.toggle('vole', !!vole); $('table').style.opacity = dit.style.opacity = $('.pied').style.opacity = vole ? borne(t * 2 - .6) : ''
+    if (vole) nombreA(reponse, entre(depart.x, G.nx, t), entre(depart.y, G.ny + G.corps * .04, t), entre(depart.corps, G.corps, t), t > .86 ? BLEU : BLANC)
+    pain(x, pose.x.valeur, pose.y.valeur, pose.w.valeur, null); return
+  }
+  const c = borne(s.valeur - 2), t = borne(r.valeur, 0, 1.2), e = borne(va.valeur), mot = emMot.textContent, col = emCol.textContent, change = mue.valeur < .999, seuil = c * 980
+  x.save(); x.translate(M.g, M.y); x.textAlign = 'center'
+  for (let i = 0; i < 1000; i++) {
+    let v = JOURS[i][col], al = 1; if (change) { const k = borne(mue.valeur * 1.5 - .5 * (i % G.cols) / G.cols); if (k < .5) v = JOURS[i][ancienneCol]; al = Math.abs(k * 2 - 1) }
+    // min et max écartent les autres nombres ; la moyenne les garde tous. Les vingt derniers attendent Python.
+    if (mot !== 'mean' && c > 0) { const place = mot === 'max' ? RANG[col][i] : 999 - RANG[col][i]; al *= borne((place - seuil) / 30 + 1) }
+    al *= e * (1 - borne(t * 2)); if (al <= .01 || i === source) continue
+    x.globalAlpha = al; x.fillStyle = BLANC; x.font = `700 ${G.corps.toFixed(1)}px "Roboto Flex"`; x.fillText(v, (i % G.cols + .5) * G.lc, (Math.floor(i / G.cols) + .5) * G.hc)
+  }
+  if (surNombre()) {
+    x.font = `800 ${G.gros.toFixed(1)}px "Roboto Flex"`; x.letterSpacing = '-.03em'; const large = x.measureText(reponse).width, g0 = G.gros * .74, xc = g0 + large / 2; x.letterSpacing = '0px'
+    const x0 = source < 0 ? xc : (source % G.cols + .5) * G.lc, y0 = source < 0 ? G.yc : (Math.floor(source / G.cols) + .5) * G.hc; x.globalAlpha = source < 0 ? borne(t * 2 - .6) : 1; nombreA(reponse, entre(x0, xc, t), entre(y0, G.yc, t), entre(source < 0 ? G.gros * .8 : G.corps, G.gros, t), BLANC)
+    const f = petit ? 20 : borne(M.l * .0265, 26, 46), xa = petit ? 0 : g0 + large + f, ya = petit ? G.yc + G.gros * .72 : G.yc - f * .62; x.globalAlpha = borne(t * 3 - 2); x.textAlign = 'left'; x.font = `600 ${f}px "Roboto Flex"`; x.fillText(UNITE[col], xa, ya); x.fillStyle = PALE; x.fillText(SENS[mot], xa, ya + f * 1.28)
+  }
+  x.restore(); x.globalAlpha = 1; $('.ligne').style.opacity = dit.style.opacity = e < 1 ? borne(e * 2 - 1) : ''
+  pain(x, pose.x.valeur, pose.y.valeur, pose.w.valeur, BLEU)
+  prise.style.transform = `translate(${pose.x.valeur - prise.offsetWidth / 2}px, ${pose.y.valeur - prise.offsetHeight / 2}px)`; prise.setAttribute('aria-valuenow', Math.round(borne(s.valeur, 0, 3))); mots.forEach((k, i) => k.classList.toggle('lu-ici', s.valeur > i + .02))
+}
+function viser(net) {
+  if (phase === 'bilan') { pose.x.cible = G.px; pose.y.cible = G.py; pose.w.cible = G.pw }
+  else if (surNombre()) { pose.x.cible = M.g + G.gros * .31; pose.y.cible = M.y + G.yc - G.gros * .03; pose.w.cible = G.gros * .62 }
+  else { pose.x.cible = xDe(s.valeur); pose.y.cible = M.rail; pose.w.cible = M.bp }
+  if (net) Object.values(pose).forEach((q) => q.poser(q.cible))
+}
+const simples = [s, r, va, z, mue], tous = [...simples, ...Object.values(pose)]
+function image(t) {
+  const dt = avant ? (t - avant) / 1000 : 1 / 60; avant = t; simples.forEach((q) => calme.matches ? q.poser(q.cible) : q.pas(dt))
+  viser(calme.matches || (tire && Math.abs(pose.x.valeur - pose.x.cible) < 90)); if (!calme.matches) Object.values(pose).forEach((q) => q.pas(dt)); lire(); dessiner()
+  if (tous.some((q) => !q.repos)) requestAnimationFrame(image); else { tourne = false; avant = 0 }
+}
+const lancer = () => { if (!tourne) { tourne = true; requestAnimationFrame(image) } }
+const parler = (h) => { if (dit.dataset.h !== h) { dit.dataset.h = h; dit.innerHTML = h } }
+function lire() {
+  if (phase !== 'lire') return; const v = s.valeur
+  if (Math.abs(v - 2) > .02) parler(DIRE[v <= 1.001 ? 'jours' : v <= 2 ? emCol.textContent : emMot.textContent])
+  if (s.cible >= 2.97 && v >= 2.94) demander()
+}
+// Toute réponse affichée vient de Python, y compris quand elle répond à une autre question.
+async function demander() {
+  phase = 'attend'; tire = null; s.cible = 3; prise.classList.add('pris'); montre.hidden = true; lancer(); const n = ++numero, col = emCol.textContent, mot = emMot.textContent
+  const attente = () => { if (phase === 'attend' && Python.etat !== 'pret') parler(`${DIRE[mot]} <span>${Python.etat === 'charge' ? 'Ta ligne partira toute seule.' : ''}</span>`) }; Python.suivis.push(attente); attente()
+  const q = await Python.demander(`jours["${col}"].${mot}()`); Python.suivis.splice(Python.suivis.indexOf(attente), 1); if (n !== numero) return
+  if (!q.ok) { phase = 'panne'; s.cible = 2; prise.classList.remove('pris'); parler(q.dit); lancer(); return }
+  reponse = q.t; source = mot === 'mean' ? -1 : JOURS.findIndex((j) => j[col] === q.n); r.poser(0); r.cible = 1
+  if (col === 'chaleur' && mot === 'max') {
+    phase = 'su'; $('.ligne').classList.remove('change'); valeurs['chaleur.max'] = q.t; parler(aide ? 'Cette ligne n\'était dans aucune étape. <span>Tu sais maintenant la relire.</span>' : 'Cette ligne n\'était dans aucune étape. <span>Tu l\'as trouvée sans aide.</span>'); voir.hidden = false; if (document.activeElement === prise) voir.focus({ preventScroll: true }); prise.tabIndex = -1
+  } else { phase = 'autre'; essais++; parler(AUTRE[`${col}.${mot}`](q.t)); montre.hidden = essais < 2; if (document.activeElement === prise) mots[col === 'pains' ? 1 : 2].focus({ preventScroll: true }) }
+  lancer()
+}
+// Revenir à la ligne : le nombre s'en va, les mille autres reviennent.
+function reprendre() { phase = 'lire'; prise.classList.remove('pris'); s.poser(2); r.poser(0); source = -1; reponse = '' }
+function mettre(col, mot) { if (col !== emCol.textContent) { ancienneCol = emCol.textContent; mue.poser(0); mue.cible = 1 } emCol.textContent = col; emMot.textContent = mot; mesurer(); lancer() }
+mots.forEach((k, i) => k.addEventListener('click', () => {
+  arriver(); if (phase === 'attend' || phase === 'montre') return; if (phase === 'su') return parler(DIRE[['jours', 'chaleur', 'max'][i]]); if (phase !== 'lire' || s.valeur !== 2) reprendre()
+  if (i === 1) mettre(emCol.textContent === 'pains' ? 'chaleur' : 'pains', emMot.textContent); if (i === 2) mettre(emCol.textContent, SUITE[emMot.textContent])
+  parler(`${DIRE[[k.textContent, emCol.textContent, emMot.textContent][i]]} <span>${i ? 'Tire le pain pour demander.' : ''}</span>`); lancer()
+}))
+montre.addEventListener('click', () => { aide = true; montre.hidden = true; reprendre(); phase = 'montre'; prise.classList.add('pris'); mettre('chaleur', 'max'); parler('chaleur, la colonne. max, le plus grand nombre.'); titre.focus({ preventScroll: true }); setTimeout(() => { phase = 'lire'; s.cible = 3; lancer() }, 1500) })
+prise.addEventListener('pointerdown', (e) => { if (tire || e.button || !['lire', 'panne'].includes(phase)) return; arriver(); phase = 'lire'; tire = { id: e.pointerId, d: e.clientX - pose.x.valeur }; prise.setPointerCapture(e.pointerId) })
+addEventListener('pointermove', (e) => { if (tire?.id !== e.pointerId || phase !== 'lire') return; s.poser(sDe(e.clientX - tire.d)); lancer() })
+const lacher = (e) => { if (tire?.id !== e.pointerId) return; tire = null; if (phase === 'lire') { s.cible = s.valeur < 2 ? Math.round(s.valeur) : s.valeur > 2.35 ? 3 : 2; lancer() } }; addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher)
+prise.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d || !['lire', 'panne'].includes(phase)) return; e.preventDefault(); arriver(); phase = 'lire'; s.cible = borne(Math.round(s.cible) + d, 0, 3); lancer() })
+
+// Le tableau de la personne : une rangée par étape. « Mercredi » et « Avril » ont été lus par elle ; les nombres viennent de Python.
+const valeurs = {}, bas = JOURS.slice(0, 7).reduce((a, b) => b.pains < a.pains ? b : a)
+const LIGNES = [
+  { q: 'La première semaine, quel jour vend le moins\u00a0?', dit: 'Sans une ligne de code&nbsp;: tu as lu le tableau de Jessie.', t: 'Mercredi' },
+  { q: 'Combien de pains, son pire jour\u00a0?', col: 'pains', mot: 'min' },
+  { q: 'Autour de quel mois cuire moins de pains\u00a0?', col: 'pains', mot: 'plot', t: 'Avril' },
+  { q: 'En moyenne, combien de pains par jour\u00a0?', col: 'pains', mot: 'mean' },
+  { q: 'Quelle a été la plus forte chaleur\u00a0?', col: 'chaleur', mot: 'max' },
+]
+$('tbody').innerHTML = LIGNES.map((l, i) => `<tr${i === 4 ? ' class="neuve"' : ''}><th scope="row"><button>${l.q}</button></th><td class="${l.col ? 'code' : 'yeux'}">${l.col ? `jours["${l.col}"].${l.mot}()` : 'avec tes yeux'}</td><td></td></tr>`).join('')
+const texte = (l) => l.t ?? valeurs[`${l.col}.${l.mot}`] ?? '', remplir = () => $$('tbody td:last-child').forEach((d, i) => { d.textContent = texte(LIGNES[i]) || '…' })
+$$('tbody button').forEach((b, i) => b.addEventListener('click', () => parler(LIGNES[i].dit ?? DIRE[LIGNES[i].mot])))
+// Ce qui manque se redemande à Python, ici ou dès qu'il revient.
+async function completer() { for (const l of LIGNES) { const cle = `${l.col}.${l.mot}`; if (l.t || valeurs[cle]) continue; const q = await Python.demander(`jours["${l.col}"].${l.mot}()`); if (!q.ok) return; valeurs[cle] = q.t; if (phase === 'bilan') { remplir(); mesurer(); dessiner() } } garder() }
+const CLE = 'gci-repartir', garder = () => { if (phase !== 'bilan') return; const etat = { bilan: true, valeurs }; history.replaceState(etat, ''); try { localStorage.setItem(CLE, JSON.stringify(etat)) } catch {} }
+function bilan(net) {
+  const p = !net && !calme.matches ? { x: M.g + G.gros * .74, y: M.y + G.yc, corps: G.gros } : null; if (p) { x.font = `800 ${G.gros}px "Roboto Flex"`; x.letterSpacing = '-.03em'; p.x += x.measureText(reponse).width / 2; x.letterSpacing = '0px' }
+  phase = 'bilan'; depart = p; tire = null; cadre.classList.add('bilan'); titre.textContent = 'Voici ton tableau\u00a0: cinq questions, cinq réponses.'; document.title = 'Ton tableau, GCI Academy X SCITI'; parler('Parcours terminé. <span>Touche une ligne pour revoir son mot.</span>'); remplir(); mesurer()
+  z.poser(p ? 0 : 1); z.cible = 1; if (!p) viser(true); dessiner(); lancer(); garder(); completer(); if (!net) titre.focus({ preventScroll: true })
+}
+voir.addEventListener('click', () => bilan())
+// Le travail emporté : un notebook complet, avec les mille jours dedans. Il se relance ailleurs sans autre fichier.
+function carnet() {
+  const md = (t) => ({ cell_type: 'markdown', metadata: {}, source: t }), py = (t) => ({ cell_type: 'code', metadata: {}, execution_count: null, outputs: [], source: t })
+  const liste = (c) => { let t = ''; for (let i = 0; i < 1000; i += 25) t += '        ' + JOURS.slice(i, i + 25).map((j) => j[c]).join(', ') + ',\n'; return `[\n${t}    ]` }
+  const cellules = [md('# Mes cinq premières questions\n\nAvec GCI Academy X SCITI (projet personnel, non officiel). Les ventes et la chaleur sont inventées.\n\nLance d\'abord la cellule du dessous : elle ouvre le tableau de Jessie, mille jours.'), py(`import pandas as pd\n\njours = pd.DataFrame({\n    "pains": ${liste('pains')},\n    "chaleur": ${liste('chaleur')},\n}, index=pd.date_range("${JOURS[0].date}", periods=${JOURS.length}, name="date"))`)]
+  for (const l of LIGNES) { const t = texte(l), u = l.col ? { min: ` ${UNITE[l.col]}`, max: ` ${UNITE[l.col]}`, mean: ` ${UNITE[l.col]} par jour`, plot: ', chaque année' }[l.mot] : `, ${bas.pains} pains, lu dans le tableau`; cellules.push(md(`## ${l.q}\n\n${l.col ? DIRE[l.mot] + '\n\n' : ''}Ma réponse : ${t}${u}.`)); if (l.col) cellules.push(py(`jours["${l.col}"].${l.mot}()`)) }
+  return { cells: cellules, metadata: { kernelspec: { display_name: 'Python 3', language: 'python', name: 'python3' }, language_info: { name: 'python' } }, nbformat: 4, nbformat_minor: 4 }
+}
+$('#emporter').addEventListener('click', (e) => {
+  const b = e.currentTarget, dire = (t) => { b.textContent = t; clearTimeout(b.minuteur); b.minuteur = setTimeout(() => { b.textContent = 'Emporter mon travail' }, 3600) }
+  if (LIGNES.some((l) => !texte(l))) { completer(); return dire('Python calcule, réessaie') }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(carnet(), null, 1)], { type: 'application/x-ipynb+json' })); a.download = 'mes-cinq-questions.ipynb'; a.click(); dire('Notebook téléchargé'); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+})
+// L'arrivée depuis « Se méfier » : le pain part de là où il était.
+// Le pain part avec la personne vers le module suivant.
+$('#module').addEventListener('click', () => { const o = cadre.getBoundingClientRect(); try { sessionStorage.setItem('module', JSON.stringify({ x: pose.x.valeur + o.left, y: pose.y.valeur + o.top, w: pose.w.valeur })) } catch {} })
+let venu = null; try { venu = JSON.parse(sessionStorage.getItem('neuf')); sessionStorage.removeItem('neuf') } catch {}
+function arriver() { if (va.cible === 1 && !va.repos) { va.poser(1); viser(true) } }
+Python.suivis.push(() => { if (Python.etat !== 'pret') return; if (phase === 'panne') { phase = 'lire'; parler('Python est revenu. <span>Tire le pain jusqu\'au bout.</span>') } else if (phase === 'bilan') completer() })
+annoncer($('#python')); mesurer(); viser(true); if (venu && !calme.matches) { va.poser(0); va.cible = 1; pose.x.poser(venu.x); pose.y.poser(venu.y); pose.w.poser(venu.w) } else va.poser(1)
+dessiner(); document.documentElement.classList.remove('arrive')
+// Au retour du module, page rechargée, ou en reprenant des jours plus tard, son tableau est là, sans attendre Python.
+let garde = history.state; if (!garde && new URLSearchParams(location.search).has('reprise')) try { garde = JSON.parse(localStorage.getItem(CLE)) } catch {}
+if (garde?.bilan && garde.valeurs) { for (const l of LIGNES) { const cle = `${l.col}.${l.mot}`, v = garde.valeurs[cle]; if (typeof v === 'string') valeurs[cle] = v } va.poser(1); bilan(true) }
+lancer(); Python.demarrer()
+const refaire = () => { mesurer(); viser(true); dessiner() }; addEventListener('resize', refaire); document.fonts.ready.then(() => { mesurer(); dessiner() })
+</script>
+</body>
+</html>

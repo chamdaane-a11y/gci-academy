@@ -1,86 +1,319 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GCI Academy — Apprends la Data Science en codant</title>
-    <meta name="description" content="Plateforme interactive d'apprentissage de la Data Science : écris et exécute du Python directement dans ton navigateur. 11 modules, exercices auto-corrigés, suivi de progression. Par Hamdaane Chitou.">
-    <meta name="theme-color" content="#070b14">
-    <link rel="canonical" href="https://gci-academy.vercel.app/">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="GCI Academy — Apprends la Data Science en codant">
-    <meta property="og:description" content="Python s'exécute dans ton navigateur. 11 modules, exercices auto-corrigés, suivi de progression. Gratuit, sans installation.">
-    <meta property="og:url" content="https://gci-academy.vercel.app/">
-    <meta property="og:locale" content="fr_FR">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="GCI Academy — Apprends la Data Science en codant">
-    <meta name="twitter:description" content="Python dans ton navigateur. 11 modules, exercices auto-corrigés, suivi de progression.">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GCI Academy X SCITI, un seul pain</title>
+<meta name="description" content="Apprends la data science en partant de zéro : un pain, sept graphiques, puis du vrai Python dans ton navigateur. Projet personnel, non officiel."><link rel="canonical" href="https://gci-academy.vercel.app/"><meta property="og:type" content="website"><meta property="og:title" content="GCI Academy X SCITI, un seul pain"><meta property="og:description" content="Apprends la data science en partant de zéro : un pain, sept graphiques, puis du vrai Python dans ton navigateur. Projet personnel, non officiel."><meta property="og:url" content="https://gci-academy.vercel.app/"><meta property="og:locale" content="fr_FR">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="landing.css">
+<style>
+:root { --fond: #16289b; --encre: #fff; --pale: #a9b7ff; }
+.voyage { position: relative; }
+.vue { position: sticky; top: 0; height: 100svh; min-height: 540px; overflow: hidden; }
+canvas { position: absolute; inset: 0; }
+.tete .plein { background: #fff; color: #16289b; --fond: #16289b; }
+#sauter { transition: opacity 160ms ease, visibility 160ms, transform 160ms cubic-bezier(.23,1,.32,1); } .fini #sauter { opacity: 0; visibility: hidden; }
+/* Le seul texte de la page est accroché au pain : il change de place avec lui. */
+.mot { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; max-width: calc(100% - 80px); text-wrap: balance; }
+.mot b { display: block; font-size: clamp(28px, 3.3vw, 62px); line-height: 1.04; font-weight: 800; letter-spacing: -.025em; }
+.mot strong { display: block; margin-top: 8px; font-size: clamp(19px, 1.75vw, 32px); line-height: 1.15; font-weight: 700; } .mot span { color: var(--pale); display: block; margin-top: 6px; font-size: clamp(16px, 1.35vw, 24px); line-height: 1.3; }
+.mot.droite { text-align: right; } .mot.milieu { text-align: center; }
+h1 { position: absolute; left: 40px; margin: 0; white-space: nowrap; font-size: 60px; line-height: 1; font-weight: 800; letter-spacing: -.03em; opacity: 0; }
+.fin { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+.fin h2 { position: absolute; left: 0; right: 0; top: 47%; text-align: center; font-size: clamp(30px, 4vw, 76px); line-height: 1; font-weight: 800; letter-spacing: -.03em; }
+.fin h2:focus { outline: 0; }
+/* La réponse ouvre la page : deux vrais liens, et le pain entre les deux. */
+.choix { position: absolute; left: 50%; top: 63%; width: min(820px, 100% - 80px); height: 72px; transform: translateX(-50%); }
+.rail { position: absolute; left: 190px; right: 190px; top: 0; bottom: 0; cursor: grab; touch-action: pan-y; } .rail:active { cursor: grabbing; } .rail::before { content: ""; position: absolute; inset: 0 -44px; }
+.choix a { position: absolute; top: 6px; display: flex; align-items: center; min-height: 60px; padding: 0 12px; border-radius: 6px; font-size: 36px; line-height: 1; font-weight: 800; letter-spacing: -.02em; text-decoration: none; } .choix a:first-child { right: calc(100% - 138px); } .choix a:last-child { left: calc(100% - 138px); }
+.choix a:active { background: color-mix(in srgb, #fff 12%, transparent); } @media (hover: hover) and (pointer: fine) { .choix a:hover { background: color-mix(in srgb, #fff 8%, transparent); } }
+.reprise { position: absolute; left: 50%; top: 74%; transform: translateX(-50%); display: flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 18px; font-weight: 700; white-space: nowrap; text-underline-offset: .22em; } .reprise[hidden] { display: none; }
+.fin .note { position: absolute; left: 0; right: 0; top: 82%; margin: 0 auto; max-width: 70ch; padding: 0 40px; text-align: center; }
+/* La prise du pain, sur les barres : invisible, posée sur le dessin. Elle seule bloque le défilement au doigt. */
+.prise { position: absolute; left: 0; top: 0; visibility: hidden; border-radius: 99px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; } .prise:active { cursor: grabbing; }
+@media (max-width: 899px) {
+  .mot { max-width: calc(100% - 32px); } .mot b { font-size: 25px; } h1 { left: 16px; right: 16px; white-space: normal; }
+  .fin h2 { top: 50%; font-size: 30px; } .choix { top: 58%; width: calc(100% - 32px); } .rail { left: 118px; right: 88px; } .rail::before { inset: 0 -26px; } .choix a { font-size: 26px; padding: 0 6px; } .choix a:first-child { right: auto; left: -6px; } .choix a:last-child { left: auto; right: -6px; }
+  .reprise { top: 69%; font-size: 16.5px; } .fin .note { top: 76%; padding: 0 16px; font-size: 14px; }
+}
+</style>
 </head>
 <body>
+<main class="voyage"><div class="vue">
+  <canvas aria-hidden="true"></canvas>
+  <header class="tete"><p class="marque">GCI Academy X SCITI</p><button class="plein" id="sauter">Commencer</button></header>
+  <h1>Ce pain va devenir sept graphiques.</h1>
+  <div class="mot"><b>Jessie en a vendu 122.</b></div>
+  <div class="mot"><b>Qui vend le plus&nbsp;?</b><strong id="m-barres">Jessie</strong><span>Barres</span></div>
+  <div class="mot"><b>122 pains, est-ce rare&nbsp;?</b><strong id="m-histo"></strong><span>Histogramme. Un point est maintenant une journée</span></div>
+  <div class="mot"><b>C'est combien, un jour normal&nbsp;?</b><strong id="m-boite"></strong><span>Boîte à moustaches</span></div>
+  <div class="mot"><b>Vend-on moins quand il fait chaud&nbsp;?</b><strong>Oui, le plus souvent</strong><span>Nuage de points</span></div>
+  <div class="mot"><b>Quel mois vend le plus&nbsp;?</b><strong id="m-courbe"></strong><span>Courbe</span></div>
+  <div class="mot"><b>Quand faut-il le plus de pains&nbsp;?</b><strong>Le week-end, de septembre à novembre</strong><span>Heatmap. Plus c'est clair, plus on vend</span></div>
+  <div class="mot"><b>Quelle part vend Jessie&nbsp;?</b><span>Donut</span></div>
+  <div class="mot"><b>Combien en faire demain&nbsp;?</b><strong id="m-demain"></strong><span>Prévision, d'après ses mardis</span></div>
+  <div class="prise" role="slider" tabindex="0" aria-label="Pains vendus par Jessie" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="150" aria-valuenow="122"></div>
+  <section class="fin" aria-labelledby="question"><h2 id="question" tabindex="-1">Tu as déjà codé&nbsp;?</h2>
+    <nav class="choix" aria-labelledby="question"><a href="lecon-1.html?v=26">Jamais</a><div class="rail"></div><a href="nettoyer.html?v=7">Oui</a></nav>
+    <a class="reprise" href="lecon-1.html" hidden>Reprendre où tu en étais</a>
+    <p class="note">Data science, en partant de zéro. Projet personnel, non officiel, ventes inventées.</p></section>
+</div></main>
+<script src="commun.js"></script><script src="landing.js"></script>
+<script>
+const N = 1095, vue = $('.vue'), PALE = '#a9b7ff', BLANC = '#fff', JAUNE = '#f5c531', FOND = '#16289b'
+let g = 11; const hasard = () => (g = (g * 16807) % 2147483647) / 2147483647, bruit = () => hasard() + hasard() + hasard() - 1.5
+const VENTES = [['Jessie', 122], ['Jonas', 118], ['Essi', 113], ['Gildas', 105], ['Dado', 97], ['Ines', 94], ['Codjo', 88], ['Koffi', 83], ['Houefa', 76], ['Femi', 70], ['Lola', 61], ['Bio', 54]]
+// Un an, trois boutiques, inventé. Mars est le mois le plus chaud, août le plus frais, comme à Cotonou.
+const jours = []
+for (let b = 0; b < 3; b++) for (let d = 0; d < 365; d++) { const chaud = 27.5 + 3.6 * Math.sin(2 * Math.PI * (d + 16) / 365) + bruit() * 1.5; jours.push({ b, d, chaud, v: Math.max(14, Math.round([98, 76, 60][b] + 9 * Math.cos(2 * Math.PI * (d - 330) / 365) + (d % 7 > 4 ? 13 : 0) - 4.5 * (chaud - 27.5) + bruit() * 13)) }) }
+{ const i = jours.findIndex((j) => j.b === 0 && j.d === 364); jours[i].v = 122; jours[i + 365].v = 88; jours[i + 730].v = 54; [jours[0], jours[i]] = [jours[i], jours[0]] }
+const v = jours.map((j) => j.v), tri = [...v].sort((a, b) => a - b), quart = (p) => tri[Math.round(p * (N - 1))], Q1 = quart(.25), Q2 = quart(.5), Q3 = quart(.75), V1 = Math.ceil(tri[N - 1] / 10) * 10
+const sommes = [0, 1, 2].map((b) => jours.reduce((s, j) => s + (j.b === b ? j.v : 0), 0)), total = sommes.reduce((a, b) => a + b), partJessie = Math.round(sommes[0] / total * 100)
+const jessie = []; jours.forEach((j) => { if (j.b === 0) jessie[j.d] = j.v }); const memes = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => jessie[365 - 7 * k]), prevu = Math.round(memes.reduce((a, b) => a + b) / 8)
+$('#m-histo').textContent = `Oui, ${Math.round(v.filter((n) => n >= 122).length / N * 100)} jours sur 100`
+$('#m-boite').textContent = `De ${Q1} à ${Q3} pains, un jour sur deux`; $('#m-demain').textContent = `${prevu} environ`
 
-    <!-- Écran de chargement Pyodide -->
-    <div id="boot">
-        <div class="box">
-            <div class="crest-lg">🎓</div>
-            <h2>GCI Academy</h2>
-            <p id="boot-msg">Préparation de ton environnement Python…</p>
-            <div class="barwrap"><span id="boot-bar"></span></div>
-        </div>
-    </div>
+const K = 11, NOMS = ['Barres', 'Histogramme', 'Boîte', 'Nuage', 'Courbe', 'Heatmap', 'Donut'], MOIS = 'JFMAMJJASOND', NOM_MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'], SEMAINE = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
+const mots = [$('h1'), ...$$('.mot')], fin = $('.fin'), rail = $('.rail')
+let L = 0, H = 0, x = null, S = [], P = [], deco = [], minis = [], Z = [], ep = 1, muet = false, petit = false, PAS = 600
+const pose = ressort(300, 26, .5)   // le pain sur la ligne : 0 jamais, 1 oui, au milieu tant qu'on n'a pas répondu
+// Sur les barres, on tire le pain. Le nombre suit le doigt ; au lâcher, les barres se rangent.
+const MAXI = 150, vendus = ressort(300, 26, 122), rangs = VENTES.map((_, j) => ressort(240, 21, j)), survol = ressort(300, 26), niveau = ressort(260, 28, 118), prise = $('.prise'); let B = null, tire = null, dit = -1
+const nombre = () => borne(Math.round(vendus.valeur), 0, MAXI)
+function ranger(n = nombre()) { VENTES.map((q, j) => [j ? q[1] : n, j]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([, j], r, l) => { rangs[j].cible = r; if (!j) niveau.cible = !petit && r < 6 ? l[r + 1][0] : 118 }) }   // niveau : la barre que le texte surplombe
+// La phrase suit le nombre : elle n'est jamais fausse.
+function raconter() {
+  const n = nombre(); if (n === dit) return; dit = n
+  const devant = VENTES.filter(([, q], j) => j && q > n).length
+  $('#m-barres').textContent = n > 118 ? 'Jessie' : n === 118 ? 'Jessie et Jonas, à égalité' : `Jonas. Jessie est ${devant + 1}e`
+  prise.setAttribute('aria-valuenow', n); prise.setAttribute('aria-valuetext', `${n} pains. Qui vend le plus ? ${$('#m-barres').textContent}`); if (B) B.l = mots[2].offsetWidth
+}
+function texte(t, px, py, a = 'center', taille = 15, gras = 600) { if (muet) return; x.font = `${gras} ${taille}px "Roboto Flex", sans-serif`; x.textAlign = a; x.textBaseline = 'middle'; x.fillText(t, px, py) }
+function trait(points, coul, l) { x.strokeStyle = coul; x.lineWidth = l * ep; x.lineJoin = x.lineCap = 'round'; x.beginPath(); points.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke() }
 
-    <div class="app">
-        <!-- SIDEBAR -->
-        <aside class="sidebar" id="sidebar">
-            <div class="brand" style="cursor:pointer" onclick="GCI.go('dashboard')">
-                <div class="crest">🎓</div>
-                <div>
-                    <div class="title">GCI Academy</div>
-                    <div class="subtitle">Data Science</div>
-                </div>
-            </div>
-            <div class="nav-section-label">Tableau de bord</div>
-            <div class="module-link" onclick="GCI.go('dashboard')">
-                <span class="m-icon">🏠</span><span class="m-name">Accueil & progression</span>
-            </div>
-            <div class="nav-section-label">Parcours</div>
-            <div id="module-nav"><!-- généré par JS --></div>
-        </aside>
+function mesurer() {
+  L = vue.clientWidth; H = vue.clientHeight; petit = L < 900; PAS = petit ? Math.round(H * .8) : 600; x = toile($('canvas'), L, H); $('.voyage').style.height = (K - 1) * PAS + H + 'px'
+  vendus.poser(122); niveau.poser(118); rangs.forEach((q, j) => q.poser(j)); dit = -1; raconter()
+  const m = petit ? 16 : 40, A = { g: m + (petit ? 22 : 40), d: L - m, b: H - (petit ? 50 : 54) }, W = A.d - A.g, mini = petit ? 74 : 80, bp = petit ? 38 : borne(L * .041, 56, 80)
+  const vide = () => ({ x: new Float32Array(N), y: new Float32Array(N), w: new Float32Array(N), h: new Float32Array(N), a: new Float32Array(N) })
+  const mettre = (s, i, px, py, w, h, a = 1) => { s.x[i] = px; s.y[i] = py; s.w[i] = w; s.h[i] = h ?? w; s.a[i] = a }
+  const pain0 = (s, w = bp, h = w * .64) => ({ x: s.x[0], y: s.y[0], w, h })
+  S = []; P = []; deco = []
+  // Chaque graphique monte jusqu'à son texte : sa hauteur part du texte mesuré, pas d'un pourcentage de l'écran.
+  mots.slice(1).forEach((e) => { e.className = 'mot'; e.style.maxWidth = '' }); Z = mots.map((e, k) => { const cote = k === 2 || (!petit && (k === 3 || k === 8)), h = mini + (k && !cote ? e.offsetHeight + (petit ? 14 : 20) : 6); return { h, C: A.b - h } })
 
-        <!-- MAIN -->
-        <main class="main">
-            <div class="topbar">
-                <div style="display:flex;align-items:center;gap:14px">
-                    <button class="btn ghost menu-toggle" onclick="GCI.toggleMenu()">☰</button>
-                    <div class="crumb" id="crumb">Tableau de bord</div>
-                </div>
-                <div class="stats">
-                    <div class="stat hide-sm" title="Série de jours consécutifs"><span class="ic">🔥</span><span class="val" id="stat-streak">0</span></div>
-                    <div class="stat hide-sm" title="Leçons complétées"><span class="ic">✅</span><span class="val" id="stat-done">0</span></div>
-                    <div class="level-badge">
-                        <span class="ring" id="stat-level">1</span>
-                        <div>
-                            <div class="lvl-name" id="stat-rank">Apprenti</div>
-                            <div class="lvl-xp"><span id="stat-xp">0</span> XP</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  // 2. Douze barres. Le pain est tout en haut de la barre de Jessie : c'est sa hauteur qui compte.
+  const barres = vide(), pas = W / 12, large = pas * .78, col = petit ? 2 : 4, cw = large / col, ch = Math.min(cw * .85, (Z[2].C - (petit ? 0 : 40)) / Math.ceil(MAXI / col)), ux = ch / col, creux = petit ? 1 : 2.5
+  const centre = (j) => A.g + (rangs[j].valeur + .5) * pas, point = (j, r) => [centre(j) - large / 2 + (r % col + .5) * cw, A.b - (Math.floor(r / col) + .5) * ch]
+  const poserBarres = () => { let i = 0; const n = nombre(); VENTES.forEach(([, q], j) => { for (let k = 0; k < q; k++, i++) { const r = j ? k : (k ? k - 1 : 121), [px, py] = point(j, r); mettre(barres, i, px, py, cw - creux, ch - creux, j ? .42 : +(r < n)) } }); for (; i < N; i++) mettre(barres, i, A.g + (i % 12 + .5) * pas, A.b, 1, 1, 0); barres.x[0] = centre(0); barres.y[0] = A.b - Math.max(0, vendus.valeur) * ux; barres.a[0] = 1; if (P[2]) { P[2].x = barres.x[0]; P[2].y = barres.y[0] } }
+  B = { ux, large, poser: poserBarres, l: 0 }; poserBarres()
 
-            <div class="content" id="view"><!-- généré par JS --></div>
-        </main>
-    </div>
+  // 1. Les 122 pains de Jessie, côte à côte. 0 : le même tableau, vu de tout près.
+  const nc = petit ? 9 : 13, nl = Math.ceil(122 / nc), lc1 = Math.min(W / nc, Z[1].C / nl / .66), hc1 = lc1 * .66, milieu = Math.floor(nl / 2) * nc + Math.floor(nc / 2), jour1 = vide(), gx = L / 2 - nc * lc1 / 2, gy = Z[1].h + (Z[1].C - nl * hc1) / 2
+  for (let k = 0; k < N; k++) { if (k > 121) { mettre(jour1, k, barres.x[k], barres.y[k], barres.w[k], barres.h[k], 0); continue } const q = k ? (k === milieu ? 0 : k) : milieu; mettre(jour1, k, gx + (q % nc + .5) * lc1, gy + (Math.floor(q / nc) + .5) * hc1, lc1 * .86, lc1 * .86 * .64) }
+  const w0 = Math.min(L * (petit ? .78 : .56), H * .84), f0 = w0 / jour1.w[0], cy0 = H * (petit ? .42 : .455), pres = vide()
+  for (let k = 0; k < N; k++) mettre(pres, k, L / 2 + (jour1.x[k] - jour1.x[0]) * f0, cy0 + (jour1.y[k] - jour1.y[0]) * f0, jour1.w[k] * f0, jour1.h[k] * f0, 0)
+  S.push(pres, jour1, barres); P.push({ x: L / 2, y: cy0, w: w0, h: w0 * .64 }, pain0(jour1, jour1.w[0]), pain0(barres, petit ? 32 : bp))
+  // Le nombre est écrit en haut de chaque barre. Deux chevrons autour du pain disent qu'il se tire.
+  deco[2] = (al) => {
+    x.fillStyle = PALE; x.globalAlpha = al; for (let r = 121; r < nombre(); r++) { const [px, py] = point(0, r); x.beginPath(); x.roundRect(px - (cw - creux) / 2, py - (ch - creux) / 2, cw - creux, ch - creux, (ch - creux) / 2); x.fill() }
+    VENTES.forEach(([nom, q], j) => { x.fillStyle = j ? PALE : BLANC; if (!petit || Math.abs(Math.round(rangs[j].valeur - rangs[0].valeur)) % 2 === 0) texte(nom, centre(j), A.b + 22, 'center', petit ? 12 : 16, j ? 500 : 800); if (j) texte(q, centre(j) + (petit ? 5 * borne(1.4 - Math.abs(rangs[j].valeur - rangs[0].valeur - 1)) : 0), A.b - Math.ceil(q / col) * ch - (petit ? 8 : 12), 'center', petit ? 11.5 : 16, 600) })
+  }
+  B.signes = (al) => {
+    x.globalAlpha = al; const py = P[2].y, dy = bp * .32 + (petit ? 9 : 12) + 3 * survol.valeur, a = petit ? 5 : 7, fl = (y, q) => [[centre(0) - a, y + q * a * .5], [centre(0), y - q * a * .5], [centre(0) + a, y + q * a * .5]]
+    x.fillStyle = BLANC; texte(nombre(), centre(0), py - dy - (petit ? 16 : 22), 'center', petit ? 15 : 22, 800); if (vendus.valeur < MAXI) trait(fl(py - dy, 1), BLANC, 3); if (vendus.valeur > 4) { trait(fl(py + dy, -1), FOND, 9); trait(fl(py + dy, -1), BLANC, 3) }
+  }
 
-    <div id="toast-wrap"></div>
+  // 3. Histogramme. Sa colonne s'éclaire, les autres reculent.
+  const X = (n) => A.g + n / V1 * W, bacs = {}, histo = vide(); v.forEach((n, k) => { (bacs[Math.floor(n / 10)] ??= []).push(k) })
+  const lb = W / (V1 / 10), plus = Math.max(...Object.values(bacs).map((b) => b.length)); let c = 26; while (Math.ceil(plus / Math.floor((lb - 4) / c)) * c > Z[3].C) c -= .25
+  const ac = Math.floor((lb - 4) / c); Object.entries(bacs).forEach(([b, l]) => { const p0 = l.indexOf(0), sien = p0 >= 0; if (sien) { l.splice(p0, 1); l.push(0) } l.forEach((k, q) => mettre(histo, k, A.g + b * lb + (lb - ac * c) / 2 + (q % ac + .5) * c, A.b - (Math.floor(q / ac) + .5) * c, c - 1.5, null, sien ? 1 : .42)) })
+  histo.x[0] = X(122); S.push(histo); P.push(pain0(histo))
+  const axeV = () => { x.fillStyle = PALE; for (let n = 0; n <= V1; n += petit ? 50 : 20) if (Math.abs(n - 122) > (petit ? 20 : 8)) texte(String(n), X(n), A.b + 22, 'center', petit ? 12 : 15, 500); x.fillStyle = BLANC; texte('122', X(122), A.b + 22, 'center', petit ? 15 : 19, 800) }
+  deco[3] = axeV
 
-    <!-- Pyodide : Python dans le navigateur -->
-    <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
-    <!-- Données du parcours -->
-    <script src="data/curriculum.js"></script>
-    <!-- Moteur -->
-    <script src="js/progress.js"></script>
-    <script src="js/pyodide-runner.js"></script>
-    <script src="js/app.js"></script>
+  // 4. Boîte à moustaches. Un trait descend du pain jusqu'à sa valeur.
+  const bm = vide(), CB = Z[4].C, cy = Z[4].h + CB * .46; v.forEach((n, k) => mettre(bm, k, X(n), k ? cy + (((k * 7919) % 997) / 997 - .5) * CB * .7 : cy, petit ? 4 : 6, null, k ? .34 : 1)); S.push(bm); P.push(pain0(bm))
+  deco[4] = () => { axeV(); const e = CB * .42; trait([[X(Q1), cy - e], [X(Q3), cy - e], [X(Q3), cy + e], [X(Q1), cy + e], [X(Q1), cy - e]], BLANC, 3); trait([[X(Q2), cy - e], [X(Q2), cy + e]], BLANC, 7); trait([[X(tri[0]), cy], [X(Q1), cy]], BLANC, 3); trait([[X(Q3), cy], [X(tri[N - 1]), cy]], BLANC, 3); trait([[X(122), cy], [X(122), A.b + 6]], JAUNE, 3); x.fillStyle = BLANC; for (const q of [Q1, Q2, Q3]) texte(String(q), X(q), cy + e + 18, 'center', petit ? 14 : 18, 800) }
+
+  // 5. Nuage. Ses deux coordonnées sont tirées jusqu'aux axes.
+  const T0 = 22, T1 = 34, XT = (t) => A.g + (t - T0) / (T1 - T0) * W, BAS = 20, Y = (n) => A.b - (n - BAS) / (V1 - BAS) * Z[5].C, nu = vide(), t0 = jours[0].chaud; jours.forEach((j, k) => mettre(nu, k, XT(j.chaud), Y(j.v), petit ? 4 : 6.5, null, k ? .5 : 1)); S.push(nu); P.push(pain0(nu))
+  const axeY = (n0 = 122, Y0 = Y, ns = [50, 100, 150]) => { x.fillStyle = PALE; for (const n of ns) if (Math.abs(Y0(n) - Y0(n0)) > 16) texte(String(n), A.g - 8, Y0(n), 'right', petit ? 12 : 15, 500); if (n0) { x.fillStyle = BLANC; texte(String(n0), A.g - 8, Y0(n0), 'right', petit ? 13 : 18, 800) } }
+  deco[5] = () => { axeY(); for (let t = 24; t <= 32; t += 2) { const s = t === Math.round(t0); x.fillStyle = s ? BLANC : PALE; texte(t + '\u00a0°C', XT(t), A.b + 22, 'center', petit ? 12 : (s ? 18 : 15), s ? 800 : 500) } trait([[A.g, Y(122)], [XT(t0), Y(122)], [XT(t0), A.b + 6]], JAUNE, 3) }
+
+  // 6. Courbe : moyenne des trois boutiques, sur quinze jours. Le pain est au bout de l'année.
+  const XJ = (d) => A.g + d / 364 * (W - bp * .5), cb = vide(); jours.forEach((j, k) => mettre(cb, k, XJ(j.d), Y(j.v), petit ? 3 : 5, null, k ? .34 : 1)); S.push(cb); P.push(pain0(cb))
+  const moy = Array(365).fill(0); jours.forEach((j) => { moy[j.d] += j.v / 3 }); const lisse = moy.map((_, d) => { const l = moy.slice(Math.max(0, d - 7), d + 8); return l.reduce((a, b) => a + b) / l.length })
+  const axeM = (sien = 11, px = (q) => A.g + (q + .5) * W / 12, sauf = -1) => { for (let q = 0; q < 12; q++) { if (q === sauf) continue; x.fillStyle = q === sien ? BLANC : PALE; texte(MOIS[q], px(q), A.b + 22, 'center', q === sien ? 19 : 15, q === sien ? 800 : 500) } }
+  deco[6] = () => { axeY(); axeM(11, (q) => XJ((q + .5) * 30.4), 9); trait(lisse.map((n, d) => [XJ(d), Y(n)]), BLANC, 5); { const d = lisse.indexOf(Math.max(...lisse)); x.fillStyle = BLANC; x.beginPath(); x.arc(XJ(d), Y(lisse[d]), petit ? 7 : 11, 0, 7); x.fill(); texte('O', XJ(9.5 * 30.4), A.b + 22, 'center', 19, 800) } trait([[XJ(364), Y(122)], [XJ(364), A.b + 6]], JAUNE, 3) }
+
+  { const m = moy.reduce((l, n, d) => { const q = Math.min(11, Math.floor(d / 30.42)); (l[q] ??= []).push(n); return l }, []).map((l) => l.reduce((p, q) => p + q) / l.length); $('#m-courbe').textContent = NOM_MOIS[m.indexOf(Math.max(...m))] }
+  // 7. Heatmap. Sa case est cernée, son jour et son mois ressortent.
+  const hm = vide(), lc = W / 12, hy = Z[7].h, hc = Z[7].C / 7, cases = {}; jours.forEach((j, k) => { const mo = Math.min(11, Math.floor(j.d / 30.42)), se = j.d % 7, cle = mo + '-' + se; (cases[cle] ??= []).push(j.v); const q = cases[cle].length - 1; mettre(hm, k, k ? A.g + (mo + .16 + (q % 5) * .17) * lc : A.g + (mo + .5) * lc, k ? hy + (se + .22 + Math.floor(q / 5) * .28) * hc : hy + (se + .5) * hc, 2.5, null, k ? .3 : 1) }); S.push(hm); P.push(pain0(hm, petit ? 34 : bp))
+  const mc = Object.entries(cases).map(([k, l]) => [k.split('-').map(Number), l.reduce((a, b) => a + b) / l.length]), mi = Math.min(...mc.map((z) => z[1])), ma = Math.max(...mc.map((z) => z[1]))
+  // Les six cases les plus fortes, vérifiées dans les données : samedi et dimanche, de septembre à novembre.
+  deco[7] = (al) => { mc.forEach(([[mo, se], n]) => { x.globalAlpha = al * (.06 + .84 * (n - mi) / (ma - mi)); x.fillStyle = PALE; x.fillRect(A.g + mo * lc + 1.5, hy + se * hc + 1.5, lc - 3, hc - 3) }); x.globalAlpha = al; axeM(); SEMAINE.forEach((s, q) => { x.fillStyle = q ? PALE : BLANC; texte(petit ? s[0] : s, A.g - 8, hy + (q + .5) * hc, 'right', q ? 14 : 17, q ? 500 : 800) }); trait([[A.g + 11 * lc + 2, hy + 2], [A.d - 2, hy + 2], [A.d - 2, hy + hc - 2], [A.g + 11 * lc + 2, hy + hc - 2], [A.g + 11 * lc + 2, hy + 2]], JAUNE, 4); const bx = A.g + 8 * lc, by = hy + 5 * hc, lx = 3 * lc, ly = 2 * hc - 2; trait([[bx, by], [bx + lx, by], [bx + lx, by + ly], [bx, by + ly], [bx, by]], BLANC, 4) }
+
+  // 8. Donut. La part de Jessie est pleine, et le pain est dedans. L'angle suit les pains vendus, pas le nombre de jours.
+  const dn = vide(), R = Math.min(Z[8].C * .5, L / 2 - 20), cd = Z[8].h + Z[8].C / 2, ordre = jours.map((_, k) => k).sort((p, q) => jours[p].b - jours[q].b || jours[p].d - jours[q].d); { const a = ordre.indexOf(0); ordre.splice(a, 1); ordre.splice(Math.round(365 * .42), 0, 0) } let cum = 0
+  ordre.forEach((k, q) => { const mil = cum + jours[k].v / 2; cum += jours[k].v; const an = -Math.PI / 2 + mil / total * 2 * Math.PI, ra = R * (k ? .62 + .36 * (((q * 5) % 13) / 12) : .8); mettre(dn, k, L / 2 + Math.cos(an) * ra, cd + Math.sin(an) * ra, petit ? 4.5 : 7, null, jours[k].b === 0 ? 1 : .28) }); S.push(dn); P.push(pain0(dn))
+  deco[8] = () => { x.fillStyle = BLANC; texte(partJessie + '\u00a0%', L / 2, cd, 'center', petit ? 34 : 60, 800) }
+
+  // 9. Demain. Vingt-huit jours de Jessie, puis une estimation.
+  const mois28 = jessie.slice(337), B9 = Math.floor(Math.min(...mois28) / 10) * 10, H9 = Math.ceil(Math.max(...mois28) / 10) * 10, Y9 = (n) => A.b - (n - B9) / (H9 - B9) * Z[9].C, dm = vide(), XD = (d) => A.g + (d - 337) / 28 * (W - bp); jours.forEach((j, k) => mettre(dm, k, k ? XD(j.d) : XD(365), Y9(k ? j.v : prevu), petit ? 6 : 10, null, k ? (j.b === 0 && j.d >= 337 ? 1 : 0) : 1)); S.push(dm); P.push(pain0(dm))
+  // Demain est un mardi : ses quatre derniers mardis ressortent en blanc.
+  deco[9] = () => { axeY(prevu, Y9, [80, 100, 120, 140].filter((n) => n > B9 && n <= H9)); trait(jessie.slice(337).map((n, q) => [XD(337 + q), Y9(n)]), PALE, 2); x.fillStyle = PALE; x.beginPath(); x.arc(XD(364), Y9(122), petit ? 3 : 5, 0, 7); x.fill(); x.fillStyle = BLANC; for (let d = 337; d < 365; d += 7) { x.beginPath(); x.arc(XD(d), Y9(jessie[d]), petit ? 6 : 10, 0, 7); x.fill() } x.fillStyle = BLANC; texte('demain', A.d, A.b + 22, 'right', petit ? 15 : 19, 800); x.fillStyle = PALE; texte('il y a quatre semaines', XD(337) - 6, A.b + 22, 'left', petit ? 12 : 15, 500) }
+
+  // 10. La fin : les sept graphiques ensemble, le pain jaune dans chacun, et le pain dans la main du visiteur.
+  const r = rail.getBoundingClientRect(), o = vue.getBoundingClientRect(); S.push(S[9]); P.push({ g: r.left - o.left, l: r.width, x: 0, y: r.top - o.top + r.height / 2, w: petit ? 52 : 72, h: (petit ? 52 : 72) * .64 })
+  const nb = petit ? 4 : 7, ec = petit ? 12 : 30, lm = (L - 2 * m - ec * (nb - 1)) / nb, hm2 = petit ? Math.min(lm * .82, H * .13) : Math.min(lm * .78, H * .17), dpr = Math.min(2, devicePixelRatio || 1), vrai = x
+  minis = [2, 3, 4, 5, 6, 7, 8].map((k, q) => {
+    const rond = k === 8, src = rond ? { x: L / 2 - R, y: cd - R, w: 2 * R, h: 2 * R } : { x: A.g, y: Z[k].h, w: W, h: Z[k].C }, sx = rond ? hm2 / src.h : lm / src.w, sy = hm2 / src.h, c = document.createElement('canvas'), rang = petit ? (q < 4 ? 0 : 1) : 0, dans = petit && rang ? q - 4 : q, dec = petit && rang ? (lm + ec) / 2 : 0
+    c.width = Math.ceil(lm * dpr); c.height = Math.ceil((hm2 + 4) * dpr); x = c.getContext('2d'); x.setTransform(sx * dpr, 0, 0, sy * dpr, (-src.x * sx + (rond ? (lm - hm2) / 2 : 0)) * dpr, (-src.y * sy + 2) * dpr); muet = true; ep = .5 / Math.max(sx, sy); marques(S[k], S[k], 0, 1); if (k !== 2 && k !== 3) { x.globalAlpha = 1; deco[k](1) } muet = false; ep = 1
+    return { c, nom: NOMS[q], x: m + dec + dans * (lm + ec), y: H * (petit ? .135 : .15) + rang * (hm2 + 44), px: (P[k].x - src.x) * sx + (rond ? (lm - hm2) / 2 : 0), py: (P[k].y - src.y) * sy + 2 }
+  }); x = vrai; minis.l = lm; minis.h = hm2 + 4
+
+  // Le titre remplit la largeur, sous le pain. Les autres textes se posent au-dessus du pain, de son côté.
+  const h1 = mots[0]; h1.style.fontSize = '100px'; if (petit) { h1.style.left = ''; h1.style.fontSize = '11.4vw'; h1.style.top = cy0 + w0 * .32 + 34 + 'px' } else { const t = Math.min(100 * (L - 80) / h1.offsetWidth, H * .13); h1.style.fontSize = t + 'px'; h1.style.left = (L - h1.offsetWidth) / 2 + 'px'; h1.style.top = cy0 + w0 * .32 + (H - cy0 - w0 * .32 - t) * .46 + 'px' }
+  // Chaque texte descend jusqu'aux points qu'il surplombe : il se pose au plus près du pain, à une hauteur différente à chaque graphique.
+  mots.forEach((e, k) => {
+    if (!k) return
+    if (k === 2) { B.l = e.offsetWidth; const ht = e.offsetHeight; B.y = () => Math.max(mini, A.b - niveau.valeur * ux - (petit ? 24 : 40) - ht); return }
+    const p = P[k], c = p.x < L * .36 ? '' : p.x > L * .64 ? 'droite' : 'milieu', corps = parseFloat(getComputedStyle(e.firstElementChild).fontSize), rond = k === 8 && !petit
+    e.className = 'mot ' + (rond ? '' : c); e.style.maxWidth = ''
+    if (rond) { const gx = L / 2 + R + 30; e.style.maxWidth = Math.min(L - m - gx, corps * 6.4) + 'px'; e.style.transform = `translate(${gx}px,${p.y - e.offsetHeight / 2}px)`; p.cote = gx - 12; return }
+    if (k === 3 && !petit) e.style.maxWidth = corps * 7.6 + 'px'
+    const l = e.offsetWidth, px = borne(k === 3 && !petit ? L - m - l : c === 'droite' ? p.x + p.w / 2 - l : c === 'milieu' ? p.x - l / 2 : p.x - p.w / 2, m, L - m - l)
+    let sol = p.y - p.h / 2 - 12; if (k === 4) sol = Math.min(sol, Z[4].h + CB * .04); if (k === 7) sol = Z[7].h; if (k === 9) sol = Math.min(sol, Y9(122) - 8)
+    for (let i = 1; i < N; i++) if (S[k].a[i] > .05 && S[k].x[i] > px - 10 && S[k].x[i] < px + l + 10) sol = Math.min(sol, S[k].y[i] - S[k].h[i] / 2)
+    const ty = Math.max(mini, sol - (petit ? 14 : 18) - e.offsetHeight); e.style.transform = `translate(${px}px,${ty}px)`; p.sous = ty + e.offsetHeight + 6
+  })
+  // Le pain ne parcourt jamais plus que sa propre largeur entre deux images : les longs trajets vont moins vite.
+  P.forEach((p, k) => { const q = P[k + 1]; if (!q) return; const bx = k === K - 2 ? q.g : q.x; p.vmax = k ? 60 * Math.min(p.w, q.w) / (Math.hypot(bx - p.x, q.y - p.y) * 2.25) : 9 })
+}
+
+function marques(a, b, t, al, zoom) {
+  const mele = (u, w) => (zoom ? u * Math.pow(w / u, t) : u + (w - u) * t); x.fillStyle = PALE
+  for (let i = N - 1; i > 0; i--) {
+    const o = (a.a[i] + (b.a[i] - a.a[i]) * t) * al; if (o <= .01) continue
+    const w = mele(a.w[i], b.w[i]), h = mele(a.h[i], b.h[i]); let px, py
+    // Reculer : tout s'éloigne du pain à la même vitesse.
+    if (zoom) { const r = w / a.w[i], cx = a.x[0] + (b.x[0] - a.x[0]) * t, cy = a.y[0] + (b.y[0] - a.y[0]) * t; px = cx + (a.x[i] - a.x[0]) * r; py = cy + (a.y[i] - a.y[0]) * r } else { px = a.x[i] + (b.x[i] - a.x[i]) * t; py = a.y[i] + (b.y[i] - a.y[i]) * t }
+    if (!muet && (px < -w || px > L + w || py < -h || py > H + h)) continue
+    x.globalAlpha = o; x.beginPath(); x.roundRect(px - w / 2, py - h / 2, w, h, Math.min(w, h) / 2); x.fill()
+  }
+}
+// Le pain garde toujours sa croûte et ses entailles. Un bord de la couleur du fond le détache du reste.
+function pain(px, py, w, h, bord = 5) {
+  x.globalAlpha = 1; x.fillStyle = FOND; if (bord) { x.beginPath(); x.roundRect(px - w / 2 - bord, py - h / 2 - bord, w + 2 * bord, h + 2 * bord, h / 2 + bord); x.fill() }
+  x.fillStyle = JAUNE; x.beginPath(); x.roundRect(px - w / 2, py - h / 2, w, h, h / 2); x.fill()
+  if (w < 20) return
+  x.strokeStyle = '#a87a0c'; x.lineWidth = Math.max(2, h * .085); x.lineCap = 'round'
+  for (const k of [-.27, 0, .27]) { x.beginPath(); x.moveTo(px + (k + .06) * w, py - h * .27); x.quadraticCurveTo(px + (k - .03) * w, py, px + (k - .06) * w, py + h * .27); x.stroke() }
+}
+const lieu = (k) => (k === K - 1 ? { ...P[k], x: P[k].g + P[k].l * pose.valeur } : P[k])
+// Le pain voyage sur une courbe : on le suit mieux que sur une ligne droite.
+function chemin(a, b, t) { const d = Math.hypot(b.x - a.x, b.y - a.y), cx = (a.x + b.x) / 2, cy = Math.max(60, (a.y + b.y) / 2 - d * .22), u = 1 - t; return [u * u * a.x + 2 * u * t * cx + t * t * b.x, u * u * a.y + 2 * u * t * cy + t * t * b.y] }
+
+// Une seule valeur commande tout : la place dans le film, de 0 à 10.
+let film = 0, elan = 0, cible = 0, sens = 1, vite = 1.3, dernierY = scrollY, tourne = false, avant = 0, attente = 0; const trace = { x: 0, y: 0, vus: new Set() }
+function dessiner() {
+  B.poser(); raconter()
+  const k = Math.min(K - 2, Math.floor(film)), u = borne((film - k - .02) / .96), tp = doux(u / .8), to = k === 0 ? tp : doux((u - .18) / .82), a = lieu(k), b = lieu(k + 1), fini = k === K - 2
+  x.globalAlpha = 1; x.fillStyle = FOND; x.fillRect(0, 0, L, H)
+  ;[[k, 1 - u / .3], [k + 1, (u - .72) / .28]].forEach(([q, al]) => { al = borne(al); if (deco[q] && al > 0) { x.globalAlpha = al; deco[q](al) } })
+  if (fini) { marques(S[k], S[k], 0, 1 - to); minis.forEach((n, q) => { const al = doux((u - .25 - q * .07) / .3); if (!al) return; x.globalAlpha = al; x.drawImage(n.c, n.x, n.y, minis.l, minis.h); x.fillStyle = BLANC; texte(n.nom, n.x + minis.l / 2, n.y + minis.h + 18, 'center', petit ? 12 : 16, 600); if (al > .5) pain(n.x + n.px, n.y + n.py, petit ? 15 : 24, petit ? 9.6 : 15, 2) }) } else marques(S[k], S[k + 1], to, 1, k === 0)
+  const [px, py] = chemin(a, b, tp), w = a.w * Math.pow(b.w / a.w, tp), h = w * .64
+  if (fini) { const r = P[K - 1], al = borne((u - .75) / .25); if (al) { x.globalAlpha = al; trait([[r.g, r.y], [r.g + r.l, r.y]], PALE, 4) } }
+  // Le trait qui relie le pain à son texte.
+  ;[[k, 1 - u / .2], [k + 1, (u - .8) / .2]].forEach(([q, al]) => { al = borne(al); if (al > 0 && P[q].cote) { x.globalAlpha = al; trait([[P[q].x, P[q].y], [P[q].cote, P[q].y]], JAUNE, 3) } if (q > 1 && q < K - 1 && al > 0 && P[q].sous < P[q].y - P[q].h / 2 - 12) { x.globalAlpha = al; trait([[P[q].x, P[q].sous], [P[q].x, P[q].y]], JAUNE, 3) } })
+  // La traînée, seulement pendant le voyage.
+  if (!calme.matches && tp > 0 && tp < 1 && k > 0) { const long = .34 * Math.sin(Math.PI * tp), n = 16; for (let q = 0; q < n; q++) { const t1 = borne(tp - sens * long * (1 - q / n)), t2 = borne(tp - sens * long * (1 - (q + 1) / n)); x.globalAlpha = .75 * (q + 1) / n; trait([chemin(a, b, t1), chemin(a, b, t2)], JAUNE, h * .62 * (q + 1) / n) } }
+  pain(px, py, w, h, k === 0 ? 5 * tp : 5); { const al = k === 2 ? borne(1 - u / .12) : k === 1 ? borne((u - .9) / .1) : 0; if (al) B.signes(al) } trace.saut = Math.hypot(px - trace.x, py - trace.y) / w; trace.x = px; trace.y = py
+  // Sur les barres, le texte reste à côté du pain, et passe à sa gauche quand la barre part vers la droite.
+  if (k === 1 || k === 2) { const p = P[2], f = petit ? 1 : doux((rangs[0].valeur - 5) / 3), bord = petit ? p.w / 2 + 12 : B.large / 2 + 18; mots[2].style.transform = `translate(${borne(p.x + bord * (1 - 2 * f * !petit) - (petit ? 0 : B.l * f), petit ? 16 : 40, L - (petit ? 16 : 40) - B.l)}px,${B.y()}px)` }
+  const libre = film === 2; prise.style.visibility = libre ? 'visible' : 'hidden'; if (libre) { const l = Math.max(48, P[2].w + 20), t = Math.max(48, P[2].h + 28); prise.style.width = l + 'px'; prise.style.height = t + 'px'; prise.style.transform = `translate(${P[2].x - l / 2}px,${P[2].y - t / 2}px)` }
+  mots.forEach((e, q) => { const al = q === k ? borne(1 - u / .2) : q === k + 1 ? borne((u - .8) / .2) : 0; e.style.opacity = al; e.style.visibility = al > 0 ? 'visible' : 'hidden' })
+  const f = fini ? borne((u - .75) / .25) : 0; fin.style.opacity = f; fin.style.visibility = f > 0 ? 'visible' : 'hidden'; vue.classList.toggle('fini', film > K - 1.4)
+  if (Math.abs(film - Math.round(film)) < .12) trace.vus.add(Math.round(film))
+}
+// Le défilement ne donne qu'un sens, et « la main bouge encore ». Il ne fixe jamais un but lointain :
+// quand la main s'arrête, le passage en cours se termine et rien ne repart.
+let main = 0, cumul = 0, pic = 0, gestes = [], voulu = false, ascenseur = false, doigts = 0, minuterie = 0
+const force = () => { const t = performance.now(); gestes = gestes.filter((q) => t - q.t < 140); return gestes.reduce((q, w) => q + w.d, 0) }
+// L'élan d'un pavé tactile ou d'un doigt continue après la main, mais il faiblit : sous 40 % du plus fort, ce n'est plus la main.
+const actif = () => main !== 0 && cumul >= 12 && force() >= Math.max(12, .4 * pic)
+function avancer() {
+  if (voulu || attente > 0) return
+  if (film !== cible) { if (main && cumul >= 12 && Math.sign(cible - film) !== main) { cible = main > 0 ? Math.ceil(film) : Math.floor(film); cumul = 0 } return }
+  if (actif()) { cible = borne(film + main, 0, K - 1); cumul = 0; lancer() }
+}
+function recaler() { const y = Math.round(cible * PAS); if (Math.abs(scrollY - y) > 1) scrollTo(0, y); dernierY = scrollY }
+const plusTard = () => { clearTimeout(minuterie); minuterie = setTimeout(() => { if (doigts || ascenseur) return; if (film === cible) recaler(); else plusTard() }, 180) }
+function image(t) {
+  const dt = Math.min(.034, avant ? (t - avant) / 1000 : .016); avant = t; const reste = cible - film
+  if (attente > 0) { attente -= dt; if (attente <= 0) { attente = 0; avancer(); if (film === cible) elan = 0 } }
+  else if (calme.matches) { if (reste) { film = cible; attente = .45; cumul = 0 } elan = 0 }
+  else if (reste) {
+    // Ressort 240/31. Tant que la main défile, il ne freine pas à chaque graphique ; chacun reste quand même entier 0,2 s.
+    const suite = voulu ? 0 : (actif() ? main : 0), but = reste + suite, kv = P[Math.min(K - 2, reste > 0 ? Math.floor(film) : Math.max(0, Math.ceil(film) - 1))].vmax
+    vite += ((voulu ? 1.3 + .35 * Math.max(0, Math.abs(reste) - 1) : suite ? 1.9 : 1.3) - vite) * Math.min(1, dt * 7); const max = Math.min(kv, 2.5, vite), d = film
+    sens = Math.sign(reste); elan = borne(elan + (240 * but - 31 * elan) * dt, -max, max); film += elan * dt
+    const passe = sens > 0 ? Math.floor(film) : Math.ceil(film)
+    if ((sens > 0 ? passe > d : passe < d) || Math.abs(cible - film) < .002) { film = Math.abs(cible - film) < .002 ? cible : passe; cumul = 0; if (film === cible) voulu = false; attente = film > 0 && film < K - 1 ? .2 : .01 }
+    // Le haut ou le bas de la page atteint avant la fin du film : on rend de la place au défilement.
+    if (!doigts && !ascenseur && ((scrollY <= 0 && film > 0 && main < 0) || (scrollY >= (K - 1) * PAS - 1 && film < K - 1 && main > 0))) { scrollTo(0, Math.round(borne(film, 1, K - 2) * PAS)); dernierY = scrollY }
+  }
+  // En quittant les barres, le nombre revient à 122 : les graphiques suivants sont calculés sur lui.
+  if (film !== 2 && vendus.cible !== 122) { tire = null; vendus.cible = 122; ranger(122) }
+  pose.pas(dt); survol.pas(dt); niveau.pas(dt); vendus.pas(dt); rangs.forEach((q) => q.pas(dt)); if (calme.matches) [pose, survol, niveau, vendus, ...rangs].forEach((q) => q.poser(q.cible)); dessiner()
+  if (part !== null && Math.abs(pose.valeur - part) < .015) ouvrir()
+  if (film !== cible || attente > 0 || ![pose, survol, niveau, vendus, ...rangs].every((q) => q.repos)) requestAnimationFrame(image); else { tourne = false; avant = 0; plusTard() }
+}
+const lancer = () => { if (!tourne) { tourne = true; requestAnimationFrame(image) } }
+addEventListener('scroll', () => {
+  const y = scrollY, d = y - dernierY, t = performance.now(); dernierY = y; if (Math.abs(d) < 1) return
+  if (ascenseur) { cible = borne(Math.round(y / PAS), 0, K - 1); voulu = cible !== film; lancer(); return }
+  if (voulu) { voulu = false; cible = cible > film ? Math.ceil(film) : Math.floor(film) }
+  if (Math.sign(d) !== main || !gestes.length || t - gestes.at(-1).t > 200) { main = Math.sign(d); gestes = []; pic = 0; cumul = 0 }
+  gestes.push({ d: Math.abs(d), t }); cumul += Math.abs(d); pic = Math.max(pic * .995, force()); avancer(); plusTard()
+}, { passive: true })
+// Début et Fin au clavier, et la barre de défilement, disent un vrai but : le film y va, graphique par graphique.
+function aller(n) { voulu = n !== film; cible = n; main = 0; lancer() }
+addEventListener('keydown', (e) => { ascenseur = false; if (e.target === prise || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'End' || e.key === 'Home') { e.preventDefault(); aller(e.key === 'End' ? K - 1 : 0) } })
+addEventListener('mousedown', (e) => { ascenseur = e.clientX >= document.documentElement.clientWidth }); for (const n of ['mouseup', 'mousemove']) addEventListener(n, (e) => { if (ascenseur && !e.buttons) { ascenseur = false; plusTard() } }); addEventListener('wheel', () => { ascenseur = false }, { passive: true })
+for (const n of ['touchstart', 'touchend', 'touchcancel']) addEventListener(n, (e) => { doigts = e.touches.length; if (!doigts) plusTard() }, { passive: true })
+function sauterFin() { film = cible = K - 1; elan = 0; attente = 0; voulu = false; main = 0; recaler(); dessiner() }
+$('#sauter').addEventListener('click', () => { sauterFin(); $('#question').focus({ preventScroll: true }) })
+
+// Tirer le pain : sa hauteur est le nombre, au pixel près. Au-delà des bords, il résiste.
+const doigt = suivi()
+prise.addEventListener('pointerdown', (e) => { if (e.button || tire) return; prise.setPointerCapture(e.pointerId); tire = { id: e.pointerId, y: e.clientY, n: vendus.valeur }; survol.cible = 1; lancer() })
+prise.addEventListener('pointermove', (e) => { if (!tire || e.pointerId !== tire.id) return; let n = tire.n - (e.clientY - tire.y) / B.ux; if (n < 0) n *= .2; if (n > MAXI) n = MAXI + (n - MAXI) * .2; vendus.poser(n); dessiner() })
+const lacherPain = (e) => { if (!tire || e.pointerId !== tire.id) return; tire = null; vendus.cible = nombre(); ranger(); survol.cible = +(e.pointerType === 'mouse' && prise.matches(':hover')); lancer() }
+prise.addEventListener('pointerup', lacherPain); prise.addEventListener('pointercancel', lacherPain)
+prise.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { survol.cible = 1; lancer() } }); prise.addEventListener('pointerleave', () => { if (!tire) { survol.cible = 0; lancer() } })
+prise.addEventListener('keydown', (e) => { const pasN = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10, Home: -MAXI, End: MAXI }[e.key]; if (!pasN) return; e.preventDefault(); vendus.cible = borne(Math.round(vendus.cible) + pasN, 0, MAXI); ranger(vendus.cible); lancer() })
+
+// La fin : poser le pain sur sa réponse ouvre la page. Les deux mots sont des liens : Entrée et un toucher marchent aussi.
+const reponses = $$('.choix a'); let part = null, tenu = null
+function repondre(n) { part = n; pose.cible = n; lancer() }
+function ouvrir() { const n = part, q = lieu(K - 1), o = vue.getBoundingClientRect(); part = null; try { sessionStorage.setItem('pain', JSON.stringify({ x: q.x + o.left, y: q.y + o.top, w: q.w })) } catch {} history.replaceState({ fin: 1 }, ''); location.href = reponses[n].href }
+reponses.forEach((a, n) => {
+  a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); repondre(n) })
+  // Le pain penche vers la réponse survolée ou choisie au clavier.
+  const pencher = (oui) => () => { if (part === null && !tenu) { pose.cible = oui ? .5 + (n ? .14 : -.14) : .5; lancer() } }; a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pencher(true)() }); a.addEventListener('focus', pencher(true)); a.addEventListener('pointerleave', pencher(false)); a.addEventListener('blur', pencher(false))
+})
+rail.addEventListener('pointerdown', (e) => { if (e.button || tenu || part !== null || Math.abs(e.clientX - vue.getBoundingClientRect().left - lieu(K - 1).x) > 60) return; rail.setPointerCapture(e.pointerId); tenu = { id: e.pointerId, x: e.clientX - pose.valeur * P[K - 1].l }; doigt.vider() })
+rail.addEventListener('pointermove', (e) => { if (!tenu || e.pointerId !== tenu.id) return; doigt.noter(e.clientX, e.clientY); let q = (e.clientX - tenu.x) / P[K - 1].l; if (q < 0) q *= .2; if (q > 1) q = 1 + (q - 1) * .2; pose.poser(q); dessiner() })
+rail.addEventListener('pointerup', (e) => { if (!tenu || e.pointerId !== tenu.id) return; tenu = null; const vx = doigt.v.x / P[K - 1].l, q = pose.valeur + vx * .12; pose.vitesse = vx; if (q < .3) repondre(0); else if (q > .7) repondre(1); else { pose.cible = .5; lancer() } })
+rail.addEventListener('pointercancel', () => { if (tenu) { tenu = null; pose.cible = .5; lancer() } })
+
+function refaire() { film = cible = Math.round(film); elan = attente = 0; voulu = false; main = 0; mesurer(); recaler(); dessiner() }
+// Des jours plus tard : la dernière étape ouverte, gardée par demander.js. Son tableau, si le parcours est fini.
+{ let e = null, t = null; try { e = localStorage.getItem('gci-etape'); t = localStorage.getItem('gci-repartir') } catch {} const v = { 'demander-1-le-doigt.html': 26, 'voir.html': 15, 'mefier.html': 13, 'repartir.html': 6, 'nettoyer.html': 7 }[e]; if (v) { $('.reprise').href = `${e}?v=${v}${(t && e === 'repartir.html') || e === 'nettoyer.html' ? '&reprise' : ''}`; $('.reprise').hidden = false } }
+history.scrollRestoration = 'manual'; let largeur = 0; addEventListener('resize', () => { if (innerWidth !== largeur || Math.abs(vue.clientHeight - H) > 1) { largeur = innerWidth; refaire() } }); refaire(); document.fonts.ready.then(refaire)
+// Retour depuis la leçon ou le module : on retrouve la question, le pain au milieu.
+addEventListener('pageshow', () => { part = null; pose.poser(.5); if (history.state?.fin) sauterFin(); else dessiner() })
+</script>
 </body>
 </html>
