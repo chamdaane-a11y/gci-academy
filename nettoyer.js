@@ -172,10 +172,12 @@ const lancer = () => { if (!tourne) { tourne = true; requestAnimationFrame(image
 const parler = (h) => { if (dit.dataset.h !== h) { const f = dit.contains(document.activeElement); dit.dataset.h = h; dit.innerHTML = h; if (f) (dit.querySelector('button') ?? titre).focus({ preventScroll: true }) } }
 let dite = 0; const rangLu = () => borne(Math.ceil(lu() - .02), 0, mots.length)   // le mot dont on parle
 const consigner = (h) => { consigne = h; dite = rangLu(); parler(h) }
+// Où que le pain s'arrête, les boutons de la consigne restent : l'indice, corriger, ou s'y fier.
+const avecSuite = (k) => [expliquer(k), ...(['cherche', 'relire'].includes(phase) ? consigne.match(/<button.*?<\/button>/g) ?? [] : []).filter((b) => k === faute || !b.includes('id="anglais"'))].join(' ')
 const BOUTONS = ['oui', 'verifier', 'suite', 'lire', 'annuler'], boutons = (...k) => BOUTONS.forEach((i) => { $('#' + i).hidden = !k.includes(i) }), viserTitre = () => titre.focus({ preventScroll: true })
 function lire() {
   if (!['lire', 'cherche', 'relire', 'joue'].includes(phase)) return; const v = lu(), k = rangLu(); voirMot()
-  if (tire || phase === 'joue' || Math.abs(s.valeur - s.cible) > .02 || (calme.matches && k !== dite)) { if (k > 0) parler(expliquer(k - 1)) }
+  if (tire || phase === 'joue' || Math.abs(s.valeur - s.cible) > .02 || (calme.matches && k !== dite)) { if (k > 0) parler(avecSuite(k - 1)) }
   dite = k
   if (phase === 'lire' && s.cible >= mots.length - .03 && v >= mots.length - .06) demander()
 }
@@ -338,7 +340,7 @@ Scene.surDouble = (a, b) => {
 
 ligneEl.addEventListener('click', (e) => {
   const m = e.target.closest('.mot'); if (!m) return; arriver(); const i = [...ligneEl.children].indexOf(m); if (!ecrivable()) return
-  if (phase === 'panne') phase = 'lire'; if (tirable()) { s.cible = i + 1; if (Math.abs(s.valeur - s.cible) < .02) parler(expliquer(i)); return lancer() }
+  if (phase === 'panne') phase = 'lire'; if (tirable()) { s.cible = i + 1; if (Math.abs(s.valeur - s.cible) < .02) parler(avecSuite(i)); return lancer() }
   const h = `${expliquer(i)} <span>Touche encore pour revenir.</span>`; parler(dit.dataset.h === h ? consigne : h)
 })
 prise.addEventListener('pointerdown', (e) => { if (tire || e.button || !tirable()) return; arriver(); if (phase === 'panne') phase = 'lire'; tire = { id: e.pointerId, d: e.clientX - pose.x.valeur }; prise.setPointerCapture(e.pointerId) })
